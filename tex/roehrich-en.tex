@@ -1,0 +1,672 @@
+% XeLaTeX, TeX Live. Run twice for references.
+% The optional illustration cut-example.pdf is supplied in the source archive.
+\documentclass[11pt,a4paper]{article}
+\usepackage[inner=24mm,outer=24mm,top=24mm,bottom=25mm,headheight=15pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb,mathtools,amsthm,mathrsfs}
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\usepackage{xcolor,graphicx,enumitem,booktabs,fancyhdr,titlesec,needspace}
+\definecolor{ink}{HTML}{11344A}
+\definecolor{deep}{HTML}{006660}
+\definecolor{soft}{HTML}{415C6B}
+\definecolor{linecol}{HTML}{9CB8B8}
+\usepackage[unicode,bookmarksnumbered,colorlinks,linkcolor=deep,citecolor=deep,urlcolor=deep]{hyperref}
+\hypersetup{pdftitle={Right crystal strings and path cuts. Proofs of Röhrich's Conjectures 3.8 and 3.14},
+pdfsubject={Lower global bases and LS paths for symmetrizable Kac–Moody algebras},pdfauthor={}}
+\linespread{1.06}
+\allowdisplaybreaks[2]
+\setlength{\parindent}{1.35em}
+\setlength{\parskip}{1.5pt plus 0.6pt}
+\raggedbottom
+\emergencystretch=1.6em
+\widowpenalty=8000
+\clubpenalty=8000
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{soft}Right crystal strings and path cuts}
+\fancyhead[R]{\small\sffamily\color{soft}Röhrich's Conjectures 3.8 and 3.14}
+\fancyfoot[C]{\small\sffamily\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\sffamily\color{ink}\thepage}\renewcommand{\headrulewidth}{0pt}}
+\titleformat{\section}{\Large\bfseries\sffamily\color{ink}}{\thesection}{.75em}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{ink}}{\thesubsection}{.7em}{}
+\titlespacing*{\section}{0pt}{2.4ex plus .6ex minus .3ex}{1.15ex}
+\titlespacing*{\subsection}{0pt}{1.8ex plus .4ex minus .2ex}{.8ex}
+\newtheoremstyle{notes}{6pt plus 2pt}{5pt plus 1pt}{\normalfont}{}{\sffamily\bfseries\color{deep}}{.}{.6em}{}
+\theoremstyle{notes}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{prop}[lemma]{Proposition}
+\newtheorem{thm}[lemma]{Theorem}
+\newtheorem{cor}[lemma]{Corollary}
+\newtheorem{example}[lemma]{Example}
+\newtheorem*{mainthm}{Main theorem}
+\renewcommand{\proofname}{\textup{\sffamily\bfseries Proof}}
+\newcommand{\step}[1]{\par\smallskip\noindent\textbf{\sffamily\color{ink}#1}\quad}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\te}{\widetilde e}
+\newcommand{\tf}{\widetilde f}
+\newcommand{\ce}{\check e}
+\newcommand{\cf}{\check f}
+\newcommand{\Bin}{B(\infty)}
+\newcommand{\Uv}{U_q^-(\mathfrak g)}
+\newcommand{\bq}[2]{\genfrac{[}{]}{0pt}{}{#1}{#2}}
+\newcommand{\hi}[2]{\langle h_{#1},#2\rangle}
+\newcommand{\al}{\alpha}
+\newcommand{\la}{\lambda}
+\newcommand{\Om}{\varpi}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\BbbA}{\mathcal A_0}
+\newcommand{\Cw}{\mathcal C}
+\newcommand{\Bb}{\mathcal B}
+\newcommand{\Fword}{\mathsf F}
+\newcommand{\bt}{b_\infty}
+\newcommand{\um}{u_\mu}
+\newcommand{\un}{u_\nu}
+\newcommand{\lab}[1]{\widehat{#1}}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\key}{\kappa}
+\newcommand{\Deg}{\operatorname{deg}}
+\newcommand{\lead}{\operatorname{in}}
+\newcommand{\up}{\mathord{\uparrow}}
+\newcommand{\bd}[1]{\boldsymbol{#1}}
+\newcommand{\coef}[2]{\bigl[#1\bigr]\,#2}
+\newcommand{\ord}{\preceq}
+\newcommand{\rord}{\succeq}
+\newcommand{\hboxp}[1]{\text{\normalfont #1}}
+\setlist[enumerate]{label=\textup{(\roman*)},leftmargin=2.2em,itemsep=.24em,topsep=.3em,parsep=0pt}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\sffamily\bfseries\color{ink}\fontsize{21}{26}\selectfont Right crystal strings and path cuts\par}
+\vspace{1.6mm}
+{\sffamily\large\color{ink}Proofs of Röhrich's Conjectures 3.8 and 3.14\par}
+\vspace{2mm}
+{\small\color{soft}A note on \href{https://arxiv.org/abs/2611.05183v1}{arXiv:2611.05183v1}, §3.4\par}
+\end{center}
+\noindent\textbf{Abstract.}
+For a symmetrizable Kac--Moody algebra, we prove both conjectures under the path convention of Remark 3.9 of \cite{R}. We recover each point of the path from the degrees left after removing right crystal strings. An exact identity for the string parameters at a tensor product cut then reduces the coefficient of a modified root operator to the usual rank-one coefficient. Only crystal labels undergo dilation. We also determine which statements hold under the more general definition of dominance in §2 of \cite{R}.
+
+\section{Statements and conventions}\label{sec:theorem}
+We use the simply connected root datum of \cite{R}, the lower global basis, and the crystal at $q=0$. Let $I$ index the simple roots of $\mathfrak g$. Write
+\[
+  \la=\la_1+\cdots+\la_m,\qquad
+  \la_k\in P_+,\qquad
+  \eta=\pi_{\la_1}*\cdots *\pi_{\la_m},\qquad \pi_\gamma(t)=t\gamma .
+\]
+Thus $B(\eta)$ is the Cartan component, the highest weight component containing the tensor product of the highest elements. We use the same factor intervals and linear parametrizations for all paths. Set $G_\pi=G_\la(b_\pi)$. Write $u\rord v$ if $u-v\in\sum_{j\in I}\R_{\ge 0}\al_j$. On the Weyl group $W$ we use Bruhat order. Directions in a factor of shape $\gamma$ are the shortest representatives in $W/W_\gamma$, with $W_\gamma$ the stabilizer of $\gamma$. Put
+\[
+ P_j(w)=\max\{w,s_jw\},\qquad
+ x_j(\pi,\pi')=\max\{x:\ \pi'(t)-\pi(t)\in\R\al_j\ \ (0\le t\le x)\}.
+\]
+If $x=x_j(\pi,\pi')<1$, let $\tau,\sigma$ denote the directions of $\pi,\pi'$ immediately to the right of $x$.
+
+\begin{mainthm}
+Let $\pi\in B(\eta)$, $i\in I$ and $n\in\Z_{\ge0}$. In the expansions
+\[
+ f_i^{(n)}G_\pi=\sum_{\pi'}F_{\pi,\pi'}^{i,n}G_{\pi'},\qquad
+ e_iG_\pi=\sum_{\pi'}E_{\pi,\pi'}^{i}G_{\pi'},
+\]
+all coefficients belong to $\Z[q,q^{-1}]$ and the following assertions hold.
+\begin{enumerate}
+\item[\textup{(F)}] If $F_{\pi,\pi'}^{i,n}\ne0$, then $\pi'(t)\rord\pi(t)-n\al_i$ for all $t$. If $x_i<1$, then $\sigma<P_i(\tau)$, with the stronger bound $\sigma<\tau$ when $\pi'(x_i)-\pi(x_i)=-n\al_i$.
+\item[\textup{(E)}] If $E_{\pi,\pi'}^i\ne0$, then $\pi'(t)\rord\pi(t)$ for all $t$ and the new direction is strictly smaller at the first difference. Thus $\pi'\succ_+\pi$. For every $j$ with $x_j<1$, one has $\sigma<P_j(\tau)$, with $\sigma<\tau$ when $\pi'(x_j)=\pi(x_j)$.
+\end{enumerate}
+\noindent\textbf{The specified coefficient.}
+Let $H(t)=\hi{i}{\pi(t)}$ and let $t_0$ be maximal with $H$ nonincreasing on $[0,t_0]$. Put $p=-H(t_0)$ and let $M$ be the greatest integral rise attained while $H$ is nondecreasing from $t_0$. For $1\le n\le M$,
+\begin{equation}\label{eq:goal}
+ \cf_i^{\,n}\pi\in B(\eta),\qquad
+ F_{\pi,\cf_i^{\,n}\pi}^{i,n}
+  =\bq{p+n}{n}_i=\bq{\check\eps_i(\pi)+n}{n}_i .
+\end{equation}
+For $n=0$ the assertion is the identity.
+\end{mainthm}
+
+\step{Flat segments}
+At the first minimum, $\cf_i$ reflects the first unit of rise starting at the right end of the minimum and translates the rest by $-\al_i$. The operator $\ce_i$ reflects the last unit of descent ending at its left end and translates the rest by $+\al_i$. Either operator returns zero if the requisite unit is unavailable. We set $\check\eps_i(\pi)=\max\{k\ge0:\ce_i^k\pi\ne0\}$.
+
+In the notation of \cite[§3.1]{R}, the strict decrease in the definition of $y^-$ must be on $[y^-,x^-]$, as illustrated by Figure 1 there. With the printed interval $[y^-,x]$, no $y^-$ exists when $x^-<x$. For instance in type $A_2$ take $\eta=\pi_{\Om_1}*\pi_{\Om_2}*\pi_{\Om_1}$ and $\pi=\tf_1\eta$. The successive factor endpoints have $H_1$-values $-1,-1,0$.
+
+\step{Strategy}
+Lift $b_\pi$ to $\Bin$ and remove the maximal right strings prescribed by a reduced expression of $w$. Let $R_w(b_\pi)$ be the degree of the remaining element. We will prove the path formula
+\begin{equation}\label{eq:preview}
+ \boxed{\quad \pi(t)=\max_{w\in W}\bigl\{w\eta(t)-R_w(b_\pi)\bigr\}.\quad}
+\end{equation}
+At each $t$ a single $w$ attains the maximum in every simple-root coordinate. A bound on the right tensor factor when the error lies on a single simple-root ray gives both strict Bruhat inequalities. To prove \eqref{eq:goal}, we need to preserve the entire list of right string parameters when applying ordinary crystal operators before a suitable cut.
+
+\section{Right strings and subspaces spanned by the canonical basis}\label{sec:filtration}
+
+\subsection{Notation and standard facts}
+Let $U=\Uv$, $Q_+=\sum_i\Z_{\ge0}\al_i$, $q_i=q^{(\al_i,\al_i)/2}$ and $K_i=q_i^{h_i}$. For $b\in\Bin$ write $|b|=-\wt_\infty(b)\in Q_+$. Denote the label of $1$ by $\bt$. Put
+\[
+ \te_j^*=*\te_j*,\qquad \tf_j^*=*\tf_j*,\qquad \eps_j^*(b)=\eps_j(b^*),
+\]
+where $*$ is the antiautomorphism fixing the $f_j$ and $q$. A subspace is called \emph{compatible} if it is spanned by a subset of the canonical basis.
+
+We use Kashiwara's global basis and projection theorems \cite{K1,K2}. For any $\rho\in P_+$, identify $b\in B(\rho)$ with its unique lift to $\Bin$ under the projection. Thus
+\begin{equation}\label{eq:proj}
+   |b|=\rho-\wt_\rho b,\qquad
+   G(b)u_\rho=G_\rho(b),\qquad
+   \eps_j^\infty(b)=\eps_j^\rho(b).
+\end{equation}
+A label $b$ of $\Bin$ survives in $B(\rho)$ precisely when $\eps_j^*(b)\le\hi{j}{\rho}$ for every $j$. Lifting preserves every nonzero crystal arrow. Write $[G(b)]X$ for the coefficient of $G(b)$ in $X\in U$.
+
+By the usual formula for left multiplication and the identity $*G(b)=G(b^*)$ (see \cite[§2.2, (14)]{R} and \cite{K1,K3}),
+\begin{align}
+ f_j^{(a)}G(b)&=\bq{\eps_j(b)+a}{a}_jG(\tf_j^a b)
+       +\sum_{\eps_j(c)>\eps_j(b)+a}u_cG(c),\label{eq:tri}\\
+ G(b) f_j^{(a)}&=\bq{\eps_j^*(b)+a}{a}_j G((\tf_j^*)^a b)
+       +\sum_{\eps_j^*(c)>\eps_j^*(b)+a}v_cG(c).
+       \label{eq:trir}
+\end{align}
+It suffices to iterate the case $a=1$ and divide by the quantum factorial. Triangular elimination in each degree in \eqref{eq:trir} shows that the left ideal $Uf_j^{(a)}$ has basis the $G(c)$ with $\eps_j^*(c)\ge a$. This also gives the survival criterion from the kernel $\sum_j Uf_j^{(\hi{j}{\rho}+1)}$ of the module projection.
+
+Fix a reduced expression $w=s_{j_h}\cdots s_{j_1}$. Starting at the rightmost letter, set
+\begin{equation}\label{eq:strings}
+ b^{(0)}=b,\qquad a_k=\eps_{j_k}^*(b^{(k-1)}),\qquad
+ b^{(k)}=(\te_{j_k}^*)^{a_k}b^{(k-1)} .
+\end{equation}
+Write $\bd a_w(b)=(a_1,\ldots,a_h)$, $D_w b=b^{(h)}$ and $R_w(b)=|D_w b|$. Lexicographic comparison starts at coordinate $1$. Set
+\[
+  \Fword(\bd a)=f_{j_h}^{(a_h)}\cdots f_{j_1}^{(a_1)},\qquad
+  U(w)=\operatorname{span}_{\Q(q)}\{\Fword(\bd a):\bd a\in\Z_{\ge0}^h\}.
+\]
+Repeated application of \eqref{eq:trir}, reading the output from right to left, yields
+\begin{equation}\label{eq:lex}
+ \coef{G(b)}{G(d)\Fword(\bd a)}\ne0
+ \quad\Longrightarrow\quad
+ \bd a_w(b)\ge_{\rm lex}\bd a.
+\end{equation}
+Equality forces $D_w b=d$ and coefficient $1$. Conversely, the coefficient of $G(b)$ in $G(D_w b)\Fword(\bd a_w(b))$ is exactly $1$. Indeed, if the final $\eps_{j_1}^*$ is $a_1$, the only possible input to the last multiplication is $b^{(1)}$, with multiplier $1$. Repeat with $j_2,\ldots,j_h$.
+
+\subsection{A bound on the degree of the left factor}
+For $\delta\in Q_+$ define
+\[
+ U_{\ord\delta}=\bigoplus_{0\ord\beta\ord\delta}U_{-\beta},
+ \qquad L_w(\delta)=U_{\ord\delta}\,U(w).
+\]
+The following compatibility controls coefficients beyond the leading term.
+\begin{prop}\label{prop:filtration}
+ For every reduced expression,
+ \begin{equation}\label{eq:filtration}
+ L_w(\delta)=\bigoplus_{R_w(b)\ord\delta}\Q(q)\,G(b).
+ \end{equation}
+\end{prop}
+
+\begin{proof}
+First consider one simple root. Let $C\subset U$ be compatible and stable under the right $q$-derivation $\partial=*e'_j*$. Set $S=\sum_{a\ge0}Cf_j^{(a)}$. Denote by $p$ the projection onto the term of index zero in the right string decomposition
+\[
+  U=\bigoplus_{a\ge0}(\ker\partial)f_j^{(a)} .
+\]
+For $x\in\ker\partial$ and $a>0$, one has $\partial(x f_j^{(a)})=q_j^{1-a}x f_j^{(a-1)}$. Thus for $y\in C$ the coefficient of $f_j^{(a)}$ in this decomposition is a nonzero scalar times $p\partial^a y$, hence belongs to $p(C)$. It follows that
+\[
+ S=\bigoplus_{a\ge0}p(C)f_j^{(a)} .
+\]
+For the reverse inclusion, $S$ is stable under $\partial$ and right multiplication by $f_j$. Extract the coefficient of the highest power occurring in $y$ by applying that power of $\partial$. Subtract the corresponding term and iterate inside $S$. This gives $p(C)\subset S$.
+
+Since $\ker p=Uf_j$, a basis of $p(C)$ consists of the $pG(c)$ with $G(c)\in C$ and $\eps_j^*(c)=0$. Consequently a basis of $S$ is given by
+\[
+ H_{c,a}=pG(c)f_j^{(a)}\qquad (G(c)\in C,\ \eps_j^*(c)=0,\ a\ge0).
+\]
+We claim that
+\begin{equation}\label{eq:H}
+ H_{c,a}=G((\tf_j^*)^a c)
+       +\sum_{\eps_j^*(z)>a}h_zG(z),\qquad h_z\in q\Q[q].
+\end{equation}
+The triangular assertion follows from $pG(c)-G(c)\in Uf_j$ and \eqref{eq:trir}. On the crystal lattice $p=1-\tf_j^*\te_j^*$, and $H_{c,a}=(\tf_j^*)^a pG(c)$, so its reduction modulo $q$ is $(\tf_j^*)^a c$. Finally $\partial$ preserves the Laurent polynomial form generated by divided powers. On $f_j^{(a)}$ the only factor introduced is $q_j^{1-a}$, and products are handled by the twisted Leibniz rule. All scalars inverted in the extraction procedure above are powers of $q_j$. Therefore $p$ preserves the same form. This proves the coefficient assertion in \eqref{eq:H}.
+
+\Needspace{6\baselineskip}
+Fix the total degree and proceed by descending induction on $a$. The subspace $S$ is bar invariant, so $\overline H_{c,a}-H_{c,a}\in S$. By \eqref{eq:H} this difference is a combination of $H$'s of indices strictly larger than $a$, since leading labels at any one index are distinct. By induction those $H$'s span precisely the corresponding selected canonical basis vectors. Consequently for every unselected label in \eqref{eq:H}, the coefficient satisfies $h_z=\overline h_z$. As $h_z\in q\Q[q]$, it vanishes. This proves compatibility of $S$ and gives
+\[
+ G(b)\in S\quad\Longleftrightarrow\quad
+ G\bigl((\te_j^*)^{\eps_j^*(b)}b\bigr)\in C .
+\]
+All inductions are finite in each degree.
+
+Starting from $U_{\ord\delta}$, successively multiply on the right by all divided powers for $j_h,\dots,j_1$ and take spans. Each intermediate subspace is stable under all right $q$-derivations, since on the spanning monomials a derivative only deletes a letter. Reading the one-root criterion backwards gives \eqref{eq:strings} and \eqref{eq:filtration}.
+\end{proof}
+
+\begin{cor}\label{cor:R}
+ If $G_\la(c)$ occurs in $f_i^{(n)}G_\la(b)$, or if $G(c)$ occurs in $f_i^{(n)}G(b)$, then
+ \begin{equation}\label{eq:fineq}
+ R_w(c)\ord R_w(b)+n\al_i .
+ \end{equation}
+ If $G_\la(c)$ occurs in $e_iG_\la(b)$, then
+ \begin{equation}\label{eq:eineq}
+ R_w(c)\ord R_w(b).
+ \end{equation}
+ Both statements hold for every reduced expression of every $w$.
+\end{cor}
+\begin{proof}
+Left multiplication by $f_i^{(n)}$ maps $L_w(\delta)$ into $L_w(\delta+n\al_i)$. For homogeneous $x\in U$, one has $e_i x u_\la=[e_i,x]u_\la$, a linear combination of $e'_i(x)u_\la$ and $e''_i(x)u_\la$. Indeed $[e_i,x]=(K_i e''_i(x)-K_i^{-1}e'_i(x))/(q_i-q_i^{-1})$. Both twisted derivations preserve $L_w(\delta)$ by letter deletion. Now use \eqref{eq:proj} and Proposition~\ref{prop:filtration}. Laurent integrality of the original coefficients follows from the integral form of $V(\la)$.
+\end{proof}
+
+\subsection{Initial directions and independence of the reduced word}
+For $b\in B(\rho)$ define $\key_\rho(b)$ to be its initial LS direction in the \emph{straight} model $B(\pi_\rho)$, using shortest representatives. For every $w\in W$,
+\begin{equation}\label{eq:demazure}
+ R_w(b)=0\quad\Longleftrightarrow\quad
+ G_\rho(b)\in U(w)u_\rho
+ \quad\Longleftrightarrow\quad \key_\rho(b)\le w .
+\end{equation}
+The first equivalence follows from \eqref{eq:filtration} with $\delta=0$ and projection. The second is the path description of Demazure crystals \cite{K3,L}. We include the argument to fix the conventions.
+
+For $w=s_j v>v$, apply $*$ to the one-root step of Proposition~\ref{prop:filtration}. The labels for $U(w)$ are obtained by applying all powers of $\tf_j$ to the labels for $U(v)$, since each resulting string has its top in the original set. This holds after projection as well, because the whole upward string from a surviving label survives. To account for singular weights, if $a\in W^\rho$ and $s_ja\rho\ne a\rho$, then $s_ja\in W^\rho$. Indeed, $a$ sends all positive roots of the parabolic subsystem to positive roots and none to $\al_j$. They remain positive after left multiplication by $s_j$.
+
+In the LS model $\tf_j$ either preserves the initial direction or changes it from $a$ to $s_ja>a$. Thus from directions $\le v$ it only produces directions $\le w$. Conversely, if $a\le w$ but $a\not\le v$, the Bruhat lifting property gives $s_ja<a$ and $s_ja\le v$. Then the $j$-height initially decreases strictly. Applying $\te_j$ as many times as possible reflects this initial direction, giving $s_ja$. This proves the induction. In each fixed degree take $\rho$ sufficiently large for projection to be injective. It follows from \eqref{eq:demazure} that $U(w)$ is independent of the expression and hence by \eqref{eq:filtration} so is $R_w$. The notation $D_w,\bd a_w$ will always refer to a fixed expression, common to all labels being compared.
+
+\section{Exact string parameters at a tensor product cut}\label{sec:cut}
+Let $\mu,\nu\in P_+$, $\la=\mu+\nu$. Write $b\longmapsto l\otimes r$ for the Cartan embedding of $B(\la)$ into $B(\mu)\otimes B(\nu)$. Let $\iota_{\mu,\nu}$ be the module embedding sending the highest vector to $\um\otimes\un$. In the pure tensor basis we have
+\begin{equation}\label{eq:tensor}
+ \iota_{\mu,\nu}G_\la(b)
+   =G_\mu(l)\otimes G_\nu(r)
+   +\sum_{\wt_\mu l'\succ\wt_\mu l}
+      z_{l',r'}G_\mu(l')\otimes G_\nu(r').
+\end{equation}
+Here $\succ$ means the difference lies in $Q_+\setminus\{0\}$. We need only the leading coefficient $1$ and the strict increase of first weight in every other term.
+
+This follows from the tensor product theorem and the compatibility of the Cartan embedding with global bases in \cite[§2.3]{R} and \cite[Theorem 2.9 and Proposition 2.11]{BW}. To match conventions, reverse the factors in \cite{BW} and apply the bar on each factor, sending $q$ to $q^{-1}$. This gives the crystal at zero and the coproduct $\Delta(f_i)=f_i\otimes1+K_i\otimes f_i$. The module embedding respects rank-one string decompositions, so its label modulo $q$ is $l\otimes r$. The strict increase follows from the fact that nonconstant terms of the quasi-$R$-matrix have bidegrees $(\xi,-\xi)$ with $\xi\in Q_+\setminus\{0\}$.
+
+\subsection{A bound on the first weight}
+For a reduced expression $w=s_{j_h}\cdots s_{j_1}$, set
+\[
+ w_0'=\id,\quad w_k'=s_{j_k}\cdots s_{j_1},\quad
+ m_k=\hi{j_k}{w_{k-1}'\mu},\quad
+ \bd m=\bd m_w(\mu)=(m_1,\ldots,m_h).
+\]
+Each $m_k$ is nonnegative, and $\Fword(\bd m)\um=u_{w\mu}$. All weights of $U(w)\um$ are $\rord w\mu$. Indeed by \eqref{eq:demazure} every associated LS path starts in a direction $\le w$, so all its directions are $\le w$. Moreover,
+\begin{equation}\label{eq:force}
+ \Fword(\bd t)\um\ne0,\quad\wt(\Fword(\bd t)\um)=w\mu
+ \quad\Longrightarrow\quad \bd t=\bd m.
+\end{equation}
+To see this, write $w=s_jv>v$ and $m=\hi{j}{v\mu}$. If the last applied exponent were smaller than $m$, the preceding weight would be strictly below $v\mu$. If it were larger, the preceding weight would be $v\mu+k\al_j$ for $k>0$, impossible since $v^{-1}\al_j$ is a positive root and the weight set of an integrable module is $W$-invariant. Induction now gives \eqref{eq:force}.
+
+\begin{lemma}\label{lem:bound}
+ If $b\longmapsto l\otimes r$, then for every $w$,
+ \begin{equation}\label{eq:slack}
+  A_w(b;\mu):=\wt_\mu l-w\mu+R_w(b)\rord0 .
+ \end{equation}
+ If $A_w(b;\mu)\in\R_{\ge0}\al_j$, then $\key_\nu(r)\le P_j(w)$. If $A_w(b;\mu)=0$, then $\key_\nu(r)\le w$.
+\end{lemma}
+\begin{proof}
+Set $\delta=R_w(b)$. By \eqref{eq:filtration}, $G(b)\in L_w(\delta)$. Act on $\um\otimes\un$ by a product $xY$ with $x\in U_{-\beta}$, $\beta\ord\delta$, and $Y\in U(w)$. Expand the coproduct of each ordered monomial in $Y$. Up to weight scalars, the operators in both factors are again monomials of $U(w)$. Let $\xi\rord w\mu$ be the resulting first weight. Next split the degree of $x$ into $\beta_L,\beta_R\in Q_+$ in the two factors. The final first weight $\zeta$ satisfies
+\begin{equation}\label{eq:three}
+ \zeta-w\mu+\delta=(\xi-w\mu)+(\delta-\beta)+\beta_R .
+\end{equation}
+All three terms are nonnegative. Taking the leading tensor of \eqref{eq:tensor} gives \eqref{eq:slack}.
+
+If the left side is a nonnegative multiple of $\al_j$, the same holds for $\beta_R$. Thus at this first weight the second factor lies in $\sum_{a\ge0}f_j^{(a)}U(w)\un=U(P_j(w))\un$. Here when $s_jw<w$ we use that $U(w)$ is stable under left multiplication by $f_j$. If the left side vanishes, the second factor lies in $U(w)\un$. Both spaces are compatible. Apply \eqref{eq:demazure} to the right label of the leading tensor.
+\end{proof}
+
+\subsection{Attaining the bound}
+For $l\in B(\mu)$ put
+\[
+  Q_w^\mu(l)=\wt_\mu l-w\mu+R_w(l)
+     =\mu-w\mu-|l|+R_w(l)\rord0 .
+\]
+Nonnegativity follows by setting $\nu=0$ in Lemma~\ref{lem:bound}. By \eqref{eq:lex} the vector $G(D_w l)\Fword(\bd a_w(l))\um$ contains $G_\mu(l)$. It follows that
+\begin{equation}\label{eq:Qzero}
+ Q_w^\mu(l)=0\quad\Longleftrightarrow\quad
+ \bd a_w(l)=\bd m_w(\mu).
+\end{equation}
+In fact when $Q_w^\mu(l)=0$ the vector $\Fword(\bd a_w(l))\um$ is nonzero of weight $w\mu$, so \eqref{eq:force} applies. The converse follows by adding degrees.
+
+We use Kashiwara's strict embedding \cite[Theorem 3.2.2]{KS}
+\begin{equation}\label{eq:psi}
+ \Psi_j:\Bin\hookrightarrow\Bin\otimes B_j,\qquad
+ b\longmapsto(\te_j^*)^a b\otimes z_j(a),\quad a=\eps_j^*(b).
+\end{equation}
+Here $z_j(a)$ has weight $-a\al_j$ in the elementary crystal, with $\eps_j(z_j(a))=a$ and $\varphi_j(z_j(a))=-a$. For other indices both functions are $-\infty$. Iteration gives
+\[
+ \Psi_w(b)=D_w b\otimes Z(\bd a_w(b)),\qquad
+ Z(\bd a)=z_{j_h}(a_h)\otimes\cdots\otimes z_{j_1}(a_1).
+\]
+The empty string is the tensor unit of weight zero with all $\eps_i,\varphi_i$ equal to $-\infty$. The tensor product rule gives
+\begin{equation}\label{eq:basic}
+ \eps_i(D_w b)\le\eps_i(b),\qquad
+ \varphi_i^\infty(b)=\eps_i(b)-\hi{i}{|b|}\ge-\eps_i^*(b).
+\end{equation}
+For the second inequality, use the right factor of $\Psi_i$.
+
+\begin{lemma}\label{lem:Q}
+ If $l\otimes r$ belongs to the Cartan component and $w=\key_\nu(r)$, then $Q_w^\mu(l)=0$.
+\end{lemma}
+\begin{proof}
+Induct along a sequence of lowering arrows from the highest tensor, where $w=1$ and the assertion holds. If $\tf_i$ acts on the left, $w$ is unchanged and $Q_w^\mu(\tf_i l)\ord Q_w^\mu(l)$ by \eqref{eq:tri} and \eqref{eq:fineq}. Nonnegativity forces equality. If it acts on the right and the initial direction is unchanged, there is nothing to prove.
+
+It remains to consider a right action changing the initial direction from $w$ to $s_iw>w$. In the straight model of the right factor, changing the initial segment requires the global minimum of the $i$-height to occur at the origin. Hence $\eps_i(r)=0$. The tensor product rule then forces $\varphi_i^\mu(l)=0$. Set $d=D_w l$ and $m=\hi{i}{w\mu}\ge0$. By induction $|d|=w\mu-\wt_\mu l$, so by \eqref{eq:basic} and \eqref{eq:proj},
+\[
+ -\eps_i^*(d)\le\varphi_i^\infty(d)
+  \le \eps_i^\mu(l)+\hi{i}{\wt_\mu l}-m=-m.
+\]
+Prepending $s_i$ to the chosen word gives
+\[
+ 0\ord Q_{s_iw}^\mu(l)=Q_w^\mu(l)+(m-\eps_i^*(d))\al_i\ord0 .
+\]
+This completes the induction.
+\end{proof}
+
+\subsection{The equality of string parameters}
+\begin{thm}\label{thm:split}
+ Let $l\in B(\mu)$ and $r\in B(\nu)$. Suppose that $w\in W$ satisfies
+ \begin{equation}\label{eq:condition}
+ Q_w^\mu(l)=0,\qquad \key_\nu(r)\le w .
+ \end{equation}
+ Then $l\otimes r$ is in the Cartan component. Its preimage $b\in B(\la)$ satisfies
+ \begin{equation}\label{eq:split}
+  \boxed{\quad \bd a_w(b)=\bd m_w(\mu)+\bd a_w(r),\qquad D_w b=D_w l .\quad}
+ \end{equation}
+ In particular $\wt_\mu l=w\mu-R_w(b)$. For a tensor known to be in the Cartan component one can always use $w=\key_\nu(r)$.
+\end{thm}
+\begin{proof}
+Write $d=D_w l$, $\delta=|d|$ and $\bd m=\bd m_w(\mu)$. The hypothesis gives $\wt_\mu l=w\mu-\delta$. Consider any element of $L_w(\delta)$ acting on $\um\otimes\un$. By \eqref{eq:three} all first weights are $\rord w\mu-\delta$. By compatibility the same is true of each surviving canonical basis vector in its expansion. By \eqref{eq:tensor}, projecting to first weight \emph{equal} to $w\mu-\delta$ can therefore retain only leading terms. Every pure tensor label occurring there belongs to the Cartan crystal, and its coefficient is the coefficient of the corresponding global basis element.
+
+Write $\operatorname{pr}$ for this weight projection. For $|z|=\delta$ consider $G(z)\Fword(\bd t)$. All three summands on the right of \eqref{eq:three} have to vanish. By \eqref{eq:force} the exponents of $\Fword(\bd t)$ sent to the left must be precisely $\bd m$, and all of $G(z)$ must act on the left. If any $t_k<m_k$, the projection is zero. Otherwise
+\begin{equation}\label{eq:forcedprojection}
+ \operatorname{pr}\bigl(G(z)\Fword(\bd t)(\um\otimes\un)\bigr)
+  =G(z)u_{w\mu}\otimes\Fword(\bd t-\bd m)\un .
+\end{equation}
+To compute the scalar, put $j=j_k$ and $s=t_k-m_k$. The coproduct term used is
+$q_j^{s m_k}K_j^s f_j^{(m_k)}\otimes f_j^{(s)}$. Just after the divided power acts on the left, its weight is $w_k'\mu$ with $j$-pairing $-m_k$. This cancels $q_j^{s m_k}$. For $G(z)$ only the term $G(z)\otimes1$ occurs.
+
+Now take $X=G(d)\Fword(\bd m+\bd a_w(r))$. By \eqref{eq:Qzero} and \eqref{eq:demazure} we have $\bd a_w(l)=\bd m$ and $D_w r=\bt$. Thus by \eqref{eq:lex} the two factors on the right of \eqref{eq:forcedprojection} contain $G_\mu(l)$ and $G_\nu(r)$, respectively, both with coefficient $1$. The leading term observation produces a label $b\longmapsto l\otimes r$ with $G(b)$ occurring in $X$. Hence
+\[
+ R_w(b)\ord\delta,\qquad
+ \bd a_w(b)\ge_{\rm lex}\bd m+\bd a_w(r).
+\]
+On the other hand \eqref{eq:slack} gives $R_w(b)\rord w\mu-\wt_\mu l=\delta$. Thus $R_w(b)=\delta$.
+
+Next take $X_b=G(D_w b)\Fword(\bd a_w(b))$. This too lies in $L_w(\delta)$ and has coefficient $1$ at $G(b)$. Its projected image must contain $G_\mu(l)\otimes G_\nu(r)$. Formula \eqref{eq:forcedprojection} implies that $\bd a_w(b)-\bd m$ is entrywise nonnegative and $\Fword(\bd a_w(b)-\bd m)\un$ contains $G_\nu(r)$. Hence by \eqref{eq:lex},
+\[
+ \bd a_w(r)\ge_{\rm lex}\bd a_w(b)-\bd m .
+\]
+Combining the two lexicographic inequalities proves the equality of parameters. Applying the equality case of \eqref{eq:lex} to $X$ gives $D_w b=d$. The last assertion follows from Lemma~\ref{lem:Q}.
+\end{proof}
+
+\section{From integral cuts to arbitrary points of a path}\label{sec:geometry}
+\subsection{Dilation of crystal labels}
+For a positive integer $N$, let $S_N$ be Kashiwara's similarity map \cite{K4}. On paths it sends $\pi$ to $N\pi$ and replaces $\te_i,\tf_i$ by their $N$th powers. We will use the identities
+\begin{equation}\label{eq:scale}
+ \bd a_w(S_N b)=N\bd a_w(b),\qquad
+ D_w(S_N b)=S_N(D_w b),\qquad R_w(S_N b)=N R_w(b).
+\end{equation}
+We give the verification, since the cut may involve a nonintegral weight. For $\Bin$ replace each $\tf_i$ in a word from $\bt$ by $\tf_i^N$. In any bounded range of degrees choose a sufficiently large highest weight $\Lambda$ for projection at $\Lambda$ and $N\Lambda$ to be injective in the respective ranges. Dilation of paths proves that the construction is well defined and injective, and multiplies weights and ordinary $\eps_i,\varphi_i$ by $N$. For any surviving projection the same lowering word gives the dilated path.
+
+On the factors of \eqref{eq:psi} apply $S_N$ and $z_j(a)\mapsto z_j(Na)$. If the strict inequality in the tensor rule for $\tf_i$ selects the left factor, after dilation the first $N$ steps still select that factor. Otherwise all $N$ steps select the right factor. For $i\ne j$ only the left is possible. Inducting from the highest label shows that the resulting map commutes with $\Psi_j$. This proves \eqref{eq:scale} and also $S_N(\tf_j^* b)=(\tf_j^*)^N S_N b$. By the survival criterion, $S_N b$ survives at $N\la$ if and only if $b$ survives at $\la$.
+
+\subsection{The path formula and the direction just after a cut}
+For $\pi\in B(\eta)$ denote its lift by $b$. Given rational $t$, choose $N$ clearing denominators so that cutting $N\eta$ at $t$ leaves only integral dominant shapes. In particular set
+\[
+ \mu=N\eta(t),\qquad \nu=N(\la-\eta(t)).
+\]
+Translate each piece to start at zero and write $S_N b\longmapsto l\otimes r$. These two paths are obtained by cutting $N\pi$ at $t$. Indeed splitting a straight segment and making a common reparametrization do not change the root operators. Each group of factors stays in its own Cartan component from the highest tensor onward. In particular $\wt_\mu l=N\pi(t)$.
+
+\begin{prop}\label{prop:formula}
+ For every $t\in[0,1]$ and $w\in W$,
+ \begin{equation}\label{eq:slopemax}
+    \pi(t)\rord w\eta(t)-R_w(b).
+ \end{equation}
+ At each $t$ equality holds for some $w$. For rational $t$ one can take $w=\key_\nu(r)$ as above.
+\end{prop}
+\begin{proof}
+For rational $t$ divide \eqref{eq:slack} and the weight equality in Theorem~\ref{thm:split} by $N$, using \eqref{eq:scale}. To handle real $t$, put $v=\key_\la(b)$. By \eqref{eq:demazure} and dilation, $G(S_N b)\in U(v)$. Its image under the coproduct, evaluated at the highest tensor, lies in $U(v)\um\otimes U(v)\un$. The leading term of \eqref{eq:tensor} gives $\key_\nu(r)\le v$. The Bruhat interval $[1,v]$ is finite. Along rational points tending to a given real point choose a subsequence with a constant maximizing direction. Continuity proves the assertion and \eqref{eq:preview}.
+\end{proof}
+
+Write $p_\gamma:W\to W^\gamma$ for projection to shortest parabolic coset representatives. This map preserves Bruhat order and satisfies $p_\gamma(s_jv)=p_\gamma(s_jp_\gamma(v))$.
+
+\begin{lemma}\label{lem:first}
+ If the first factor has shape $\gamma$, the actual first direction of $\pi$ is $p_\gamma(\key_\la(b))$. Consequently, if the factor immediately following a rational cut $t<1$ has shape $\gamma$, the direction just after $t$ is $p_\gamma(\key_\nu(r))$. A positive multiple of a shape has the same stabilizer.
+\end{lemma}
+\begin{proof}
+Let $\tau$ be the first direction and $v=\key_\la(b)$. Choose $t$ in the first factor with sufficiently small positive rational local parameter $s$, so $\eta(t)=s\gamma$ and $\pi(t)=s\tau\gamma$. By Proposition~\ref{prop:formula}, for some $w$,
+\[
+  s(\gamma-\tau\gamma)=s(\gamma-w\gamma)+R_w(b).
+\]
+Every simple-root coordinate of the left side can be made smaller than $1$. Both terms on the right are nonnegative and $R_w(b)$ is integral, so $R_w(b)=0$. Thus $v\le w$ by \eqref{eq:demazure}. Since $R_v(b)=0$ as well,
+\[
+   s\tau\gamma\rord sv\gamma\rord sw\gamma=s\tau\gamma .
+\]
+This gives $\tau=p_\gamma(v)$. Apply the result to the second piece of the cut for the last assertion.
+\end{proof}
+
+\subsection{The support assertions of both conjectures}
+Let $b,c$ lift $\pi,\pi'$. For $f_i^{(n)}$ put $\beta=n\al_i$ and $j=i$. For $e_i$ put $\beta=0$ and take any $j\in I$. When the corresponding coefficient is nonzero, Corollary~\ref{cor:R} gives $R_w(c)\ord R_w(b)+\beta$. At each $t$ choose $w$ giving equality in \eqref{eq:slopemax} for $\pi$. Then
+\begin{equation}\label{eq:pathineq}
+ \pi'(t)\rord w\eta(t)-R_w(c)\rord \pi(t)-\beta .
+\end{equation}
+
+Suppose $x=x_j(\pi,\pi')<1$. Then $x$ is either zero or a rational endpoint of an interval of common linearity. Choose a common dilation $N$ and cut at $x$, obtaining $l\otimes r$ and $l'\otimes r'$. Put $w=\key_\nu(r)$. Theorem~\ref{thm:split} and \eqref{eq:scale} give
+\begin{equation}\label{eq:gap}
+ 0\ord A_w(S_Nc;\mu)
+ =N\bigl(\pi'(x)-\pi(x)+R_w(c)-R_w(b)\bigr)
+ \ord N\bigl(\pi'(x)-\pi(x)+\beta\bigr).
+\end{equation}
+The last vector lies on the $\al_j$-ray. Thus Lemma~\ref{lem:bound} gives $\key_\nu(r')\le P_j(w)$, and even $\key_\nu(r')\le w$ if the last vector vanishes. For the factor of shape $\gamma$ immediately after $x$, Lemma~\ref{lem:first} gives
+\[
+ \tau=p_\gamma(w),\qquad
+ \sigma=p_\gamma(\key_\nu(r'))\le p_\gamma(P_j(w))\le P_j(\tau).
+\]
+If the last vector in \eqref{eq:gap} vanishes, we also have $\sigma\le\tau$.
+Maximality of $x$ implies $\sigma\gamma-\tau\gamma\notin\R\al_j$. Hence $\sigma$ is neither $\tau$ nor $s_j\tau$, making both asserted bounds strict.
+
+For $e_i$, apply the same calculation at the first time $z$ of separation. As $\pi'(z)=\pi(z)$ the last vector in \eqref{eq:gap} vanishes, giving a new direction weakly below the old one, thus strictly below it since they differ. The endpoints differ by $\al_i$, so separation indeed occurs. This gives the lexicographic condition and $\pi'\succ_+\pi$. We have proved Conjecture 3.14 and parts (i),(ii) of Conjecture 3.8.
+
+\section{The coefficient of the modified root operator}\label{sec:coefficient}
+\subsection{Ordinary crystal operations before the cut}
+
+\begin{lemma}\label{lem:move}
+ Suppose $b\longmapsto l\otimes r$, $w=\key_\nu(r)$ and $d=D_w b=D_w l$. Assume $\varphi_i^\mu(l)>0$. Then $\eps_i(d)=\eps_i^\mu(l)$. For any operation
+ \[
+ T=\tf_i^a\quad(0\le a\le\varphi_i^\mu(l)),\qquad\text{or}\qquad
+ T=\te_i^a\quad(0\le a\le\eps_i^\mu(l)),
+ \]
+ the tensor $Tl\otimes r$ is still in the Cartan component. Its preimage $c$ satisfies
+ \begin{equation}\label{eq:move}
+   \bd a_w(c)=\bd a_w(b),\qquad D_w c=Td .
+ \end{equation}
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:Q} and \eqref{eq:Qzero}, $\Psi_w(l)=d\otimes Z(\bd m)$. In computing $\eps_i(Z(\bd m))$, each occurrence $j_k=i$ contributes
+\[
+  m_k+\sum_{p>k}\hi{i}{\al_{j_p}}m_p
+    =m_k+\hi{i}{w_k'\mu-w\mu}
+    =-\hi{i}{w\mu}.
+\]
+If there is no such $k$, $\eps_i(Z(\bd m))=-\infty$. Hence
+\[
+ \eps_i^\mu(l)=
+ \max\{\eps_i(d),\,\eps_i(Z(\bd m))-\hi{i}{\wt_\infty d}\},
+ \qquad
+ \eps_i(Z(\bd m))-\hi{i}{\wt_\infty d}\le-\hi{i}{\wt_\mu l}.
+\]
+Since $\varphi_i^\mu(l)>0$, the first entry strictly attains the maximum. Thus $\eps_i^\mu(l)=\eps_i(d)$ and
+\[
+ \varphi_i^\infty(d)-\eps_i(Z(\bd m))\ \ge\ \varphi_i^\mu(l)>0 .
+\]
+Each application of $\tf_i$ to $d$ decreases the left side by $1$ when finite, and $\te_i$ increases it. Therefore every step of $T$ acts on $d$ and $\Psi_w(Tl)=Td\otimes Z(\bd m)$, using compatibility of \eqref{eq:proj} with surviving arrows. In particular $Q_w^\mu(Tl)=0$. Applying Theorem~\ref{thm:split} to $Tl\otimes r$ proves \eqref{eq:move}.
+\end{proof}
+
+\begin{lemma}\label{lem:congruence}
+ If $b,c\in\Bin$ have $\bd a_w(b)=\bd a_w(c)$, then
+ \begin{equation}\label{eq:transfer}
+ \coef{G(c)}{f_i^{(n)}G(b)}
+    =\coef{G(D_wc)}{f_i^{(n)}G(D_w b)} .
+ \end{equation}
+\end{lemma}
+\begin{proof}
+Let $a=\eps_j^*(b)=\eps_j^*(c)$ be the common first parameter, corresponding to the rightmost letter. By \eqref{eq:trir},
+\[
+ G(b)\equiv G((\te_j^*)^a b) f_j^{(a)}\pmod{U f_j^{(a+1)}}.
+\]
+This left ideal is preserved by left multiplication by $f_i^{(n)}$ and has no coefficient at $G(c)$. Again by \eqref{eq:trir}, the only label that can contribute to $G(c)$ upon right multiplication by $f_j^{(a)}$ is $(\te_j^*)^a c$, and the multiplier is $1$. Iterate through the common parameters to obtain \eqref{eq:transfer}.
+\end{proof}
+
+\subsection{Proof of Conjecture 3.8(iii)}
+Assume $1\le n\le M$. Let $y$ be the first time after $t_0$ when $H$ attains $-p+n$. Local minima of LS heights are integral, so $p\in\Z_{\ge0}$. Flat segments also have integral heights. Indeed, on a factor of shape $\gamma$, at local parameter $s$ with direction $\tau$, the path value differs from $s\tau\gamma$ by an integral weight. Each preceding break time times the difference of adjacent slopes lies in the root lattice by the LS chain condition. Thus if $\hi{i}{\tau\gamma}=0$, the height there is integral. No flat segment occurs strictly between two consecutive integral heights.
+
+Choose a dilation $N$ for the rational cut at $y$, and write
+\[
+  S_N b\longmapsto l\otimes r,\qquad
+  w=\key_\nu(r),\qquad d=D_w b .
+\]
+On the left the height first decreases weakly to $-Np$, then increases weakly to $-Np+Nn$. Therefore
+\begin{equation}\label{eq:leftnumbers}
+ \eps_i^\mu(l)=Np,\qquad \varphi_i^\mu(l)=Nn,\qquad
+ D_w(S_N b)=S_Nd,\qquad \eps_i(d)=p .
+\end{equation}
+The last equality follows from Lemma~\ref{lem:move} and similarity, since $Nn>0$. Take $T=\tf_i^{Nk}$ for $0\le k\le n$, or $T=\te_i^{Nk}$ for $0\le k\le p$. Lemma~\ref{lem:move} puts $Tl\otimes r$ in the Cartan component. Its lift $\widetilde c_N\in\Bin$ satisfies
+\[
+ \bd a_w(\widetilde c_N)=N\bd a_w(b),\qquad
+ D_w\widetilde c_N=S_N d',\quad
+ d'=\tf_i^k d\ \text{or}\ \te_i^k d .
+\]
+
+\step{Removing the dilation}
+Write $\bd a_w(b)=(a_1,\ldots,a_h)$ and reconstruct in the reverse order of \eqref{eq:strings},
+\[
+ c=(\tf_{j_1}^*)^{a_1}\cdots(\tf_{j_h}^*)^{a_h}d'.
+\]
+Equation \eqref{eq:scale} and compatibility with the right operators imply $S_N c=\widetilde c_N$. Thus $c$ survives at $\la$ and, by injectivity,
+\begin{equation}\label{eq:descaled}
+  \bd a_w(c)=\bd a_w(b),\qquad D_wc=d'.
+\end{equation}
+In particular the reconstruction requires no further divisibility hypothesis.
+
+On the left piece the ordinary $\tf_i^{Nk}$ reflects the first $Nk$ units of rise after the minimum, while $\te_i^{Nk}$ reflects the last $Nk$ units of descent before it. The relative path of the right piece is unchanged. On dividing by $N$ these are exactly $\cf_i^k\pi$ and $\ce_i^k\pi$, as is seen one unit at a time. Flat segments occur only at integral heights and their directions are fixed by the reflection. Thus all intermediate paths belong to $B(\eta)$. After $p$ applications of $\ce_i$ there is no initial descent left, proving $\check\eps_i(\pi)=p$.
+
+The latter identity also holds if $M=0$. When $t_0=1$, the whole path has nonincreasing $i$-height, and the first $p$ applications of the ordinary and modified raising operators agree. Otherwise take a rational point $y$ in the first rising segment after $t_0$ with rise $u>0$ and choose $N$ also making $Nu$ integral. The preceding argument for all $T=\te_i^{Nk}$ needs only $\varphi_i^\mu(l)=Nu>0$, so $u$ need not be integral.
+
+Return to $1\le n\le M$, take $k=n$ in the lowering case and let $c$ label $\cf_i^n\pi$. Using \eqref{eq:proj}, \eqref{eq:descaled}, Lemma~\ref{lem:congruence} and \eqref{eq:tri} gives
+\[
+ \begin{aligned}
+ F_{\pi,\cf_i^n\pi}^{i,n}
+ &=\coef{G(c)}{f_i^{(n)}G(b)}
+   =\coef{G(\tf_i^n d)}{f_i^{(n)}G(d)}\\
+ &=\bq{\eps_i(d)+n}{n}_i=\bq{p+n}{n}_i .
+ \end{aligned}
+\]
+The entire coefficient calculation takes place in $U$ at the original scale. No invariance of structure constants under similarity or compatibility of quantum Frobenius with the canonical basis is needed. This proves the main theorem.\hfill$\square$
+
+\section{An example with a nonintegral cut weight}\label{sec:example}
+In type $A_2$ let $\la=9\Om_1+15\Om_2$, $\eta=\pi_\la$, and $w_0=s_1s_2s_1$. Consider
+\[
+ \pi=(w_0,s_2s_1,s_1,\id\,;\,1/15,1/4,2/3,1).
+\]
+The three adjacent pairs are covers given by left multiplication by $s_1,s_2,s_1$. The LS integrality checks are $15/15=1$, $24/4=6$, $9\cdot 2/3=6$. The values of $H_1$ at the endpoints and breaks are
+\[
+      0,\quad -1,\quad 7/4,\quad -2,\quad 1 .
+\]
+Thus $\check\eps_1=1$ while $\eps_1=2$, and the greatest integral first rise is $M=2$. Take $n=2$. The required cut is $y=1/5$, where $y\la=(9/5)\Om_1+3\Om_2$ is nonintegral. The operator $\cf_1^2$ moves the first break from $1/15$ to $1/5$, while $\tf_1^2$ acts on $[2/3,8/9]$.
+\IfFileExists{cut-example.pdf}{%
+\begin{center}
+\includegraphics[width=.98\linewidth]{cut-example.pdf}\\[-1pt]
+{\small\color{soft}The original height, with the interval reflected by $\cf_1^2$ (left) and by $\tf_1^2$ (right).}
+\end{center}}{}
+
+Just to the right of $y$ take $w=s_2s_1$, the initial direction of the remaining piece since $\la$ is regular. Now $\pi(y)=w(y\la)-\al_1$ gives $R_w(b)=\al_1$, so $D_w b=\tf_1\bt$. The degree of the original label is $7\al_1+6\al_2$, whence its right parameters are $(6,6)$. The modified label has the same parameters with remaining element $\tf_1^3\bt$.
+
+For a direct coefficient check, suppress the final $u_\la$ and write the canonical monomials of type $A_2$ for $r\ge s$ as
+\[
+  M_k(r,s)=f_2^{(s-k)}f_1^{(r)}f_2^{(k)},\qquad 0\le k\le s .
+\]
+Use the rank-two straightening identity \cite[§14.5]{Lu}, taking out-of-range binomials to be zero,
+\begin{equation}\label{eq:A2}
+ f_1^{(a)}f_2^{(s)}f_1^{(r-a)}
+     =\sum_{k=0}^s\bq{r-s}{a-k}_1 M_k(r,s)
+ \qquad(0\le a\le r).
+\end{equation}
+The value of $\eps_1^*$ on $M_k(r,s)$ is $r-k$. Indeed for $a=0,\ldots,k$ the vectors on the left of \eqref{eq:A2} form a triangular basis of the span of $M_0,\ldots,M_k$. All belong to $Uf_1^{(r-k)}$. In this degree the ideal has dimension at most $k+1$, since $\dim U_{-k\al_1-s\al_2}=k+1$. Thus this is the entire ideal in that degree. Reversing by $*$ gives $\eps_1(M_k)=r-s+k$.
+
+Set $s=6$ and $r=6+a$ in \eqref{eq:A2}. By \eqref{eq:lex} and the right parameters, the specified labels for $a=1,3$ are $M_1(7,6)=G_\pi$ and $M_3(9,6)=G_{\cf_1^2\pi}$ respectively. Put $C_j=M_{1+j}(9,6)$. Applying \eqref{eq:A2} to $f_1^{(2)}f_2^{(5)}f_1^{(7)}$ and multiplying by $f_2$ on the right gives
+\begin{equation}\label{eq:example}
+ f_1^{(2)}G_\pi=
+ \bq{4}{2}_1 C_0+[4]_1[2]_1 C_1+[3]_1 C_2 .
+\end{equation}
+Since $\eps_1(C_0)=4$, \eqref{eq:tri} identifies $C_0$ with $\tf_1^2\pi$. The coefficient of the modified term $C_2$ is $[3]_1=q^2+1+q^{-2}$, as in \eqref{eq:goal}.
+
+\appendix
+\section{Dominance interpreted only as a condition on the image}\label{sec:broad}
+\subsection{Conjecture 3.8(iii) fails in this greater generality}
+Remark 3.9 of \cite{R} explicitly writes $\eta=\pi_{\la_1}*\cdots *\pi_{\la_m}$ with all $\la_k$ dominant. Requiring only that the image of $\eta$ lie in the dominant chamber, and allowing arbitrary LS factors, is strictly weaker. Take the fundamental weight $\omega$ of $\mathfrak{sl}_2$ and let
+\[
+             \eta=\pi_\omega *\pi_{-\omega}*\pi_\omega .
+\]
+Each factor is an LS path of shape $\omega$. The whole path has heights $0,1,0,1$ and endpoint $\omega$. Writing signs for factors gives
+\[
+  B(\eta)=\{(+,-,+),(+,-,-)\},\qquad
+  \tf_1\eta=(+,-,-),\qquad
+  \cf_1\eta=(-,-,+).
+\]
+Here $M=1$, yet $\cf_1\eta\notin B(\eta)$, so the basis element specified in \eqref{eq:goal} does not even exist. This example has no flat segment and has nonzero highest weight.
+
+\subsection{Conjecture 3.14 and parts (i),(ii) of Conjecture 3.8 still hold}
+For this interpretation use the given LS factors and common factor intervals to define directions and orders. We now prove all support assertions under this convention.
+
+For two paths $A,B$ with the same sequence of shapes and $\beta\in Q_+$, write $A\leadsto_\beta B$ when both conditions below hold.
+\begin{enumerate}
+\item $B(t)-A(t)+\beta\rord0$ for every $t$.
+\item For every $j$ with $\beta\in\R\al_j$, if $x_j(A,B)<1$ the directions immediately afterwards satisfy $\sigma<P_j(\tau)$. If also $B(x_j)-A(x_j)+\beta=0$, then $\sigma<\tau$.
+\end{enumerate}
+For $\beta=0$ every $j$ must be tested. For $\beta$ with at least two nonzero coordinates only the first condition is required. If $A\leadsto_0 B$ and $A\ne B$, then $B\succ_+ A$. Indeed, at the first difference a change along a simple root increases the slope weight by reflection and strictly decreases the direction. For a difference off that line use the second condition.
+
+\step{Transitivity}
+We have
+\[
+ A\leadsto_\beta B,\quad B\leadsto_{\beta'} C
+ \quad\Longrightarrow\quad A\leadsto_{\beta+\beta'} C .
+\]
+Only the second condition needs proof. If $\beta+\beta'$ lies on the $\al_j$-ray, then so do $\beta$ and $\beta'$. For two directions $u,v\in W^\gamma$ in the same factor,
+\[
+  u\gamma-v\gamma\in\R\al_j\quad\Longleftrightarrow\quad
+  P_j(u)=P_j(v).
+\]
+Indeed $u\gamma$ and $v\gamma$ have equal squared length and $(\al_j,\al_j)>0$. The two possibilities along the line are equality and reflection by $s_j$. The latter, when distinct, preserves shortest representatives as in §2.3. This argument needs no definiteness of the full form.
+
+At the first departure from $\R\al_j$ the second condition amounts to a strict drop $P_j(\sigma)<P_j(\tau)$ together with the stronger requirement for zero error. This follows because $P_j$ is order preserving and idempotent, and the two projected directions are distinct at departure. Thus the first departure for $A,C$ is the earlier of the two departure times. Simultaneous strict drops cannot cancel. If the total error there is zero, both errors are zero. A step that has not departed has identical or reflected directions. Nonnegativity just to the right prevents an increase in direction in this step. A departing step gives a strict decrease, proving the stronger assertion.
+
+\Needspace{7\baselineskip}
+\step{Support in the full tensor product}
+Label the tensor product global basis of $T=\bigotimes_k V(\gamma_k)$ by factor paths. For every homogeneous element $X$ of the positive half, its nonzero matrix entries satisfy $A\leadsto_0 B$. For a homogeneous element $Y$ of the negative half of degree $\beta$, they satisfy $A\leadsto_\beta B$. For a single factor this follows from the support part of the main theorem and transitivity, since the Chevalley generators generate the respective halves. Induct on the number of factors.
+
+Write $T=T_L\otimes T_R$. First use pure tensors of the two global bases. For $e_i$ and $f_i$ each coproduct summand changes a label on just one side. The other path is at most translated by the change of endpoint of the left piece. Thus the two rules follow from induction in this basis. To change to the tensor product global basis, consider the quasi-$R$-matrix defining its bar. A nonconstant term raises the left weight by $\xi\in Q_+\setminus\{0\}$ and lowers the right weight by $\xi$. For a corresponding nonzero entry from $A_L*A_R$ to $B_L*B_R$, we have
+\[
+  A_L\leadsto_0 B_L,\qquad A_R\leadsto_\xi B_R,\qquad
+  B_L(1)-A_L(1)=\xi .
+\]
+Consequently the concatenated paths satisfy $\leadsto_0$. For departure on the left use the left condition. If there is no departure from $\R\al_j$ until the right piece, $\xi$ must lie on that line, so the condition on the right is exactly what is needed, including the zero-error case.
+
+In the triangular bar construction, the transition to the tensor product global basis and its inverse therefore use only entries allowed by $\leadsto_0$. More explicitly, on a fixed finite-dimensional total weight space the off-diagonal part of the bar matrix strictly increases first weight. Solving for bar-invariant vectors successively adds corrections only along finite chains of these entries. The inverse transition has the same property. Transitivity now gives the assertion after the two changes of basis. For the tensor product theorem see \cite[Theorem 2.9]{BW}.
+
+\step{Passage to each highest weight component}
+We spell out why the same matrix entries can be read within any component, cf.\ \cite[Remark 2.10]{BW} and \cite[Theorem 3.9]{LZ}. Set $\Gamma=\sum_k\gamma_k$. Order the crystal components in layers by the depth $\operatorname{ht}(\Gamma-\rho)$ of their highest weight $\rho$. Suppose by induction that the global basis vectors for all components of depth less than $d$ span a submodule. Pass to the quotient. All weight spaces of depth less than $d$ vanish there, so each global basis vector labelled by a highest crystal element of depth $d$ is an actual highest weight vector in the quotient.
+
+The module map from $V(\rho)$ taking the highest vector to this vector respects the bar and the divided power integral form. It commutes with Kashiwara operators by rank-one string decomposition, so it preserves the lattice and reduces modulo $q$ to the corresponding crystal embedding. The integral form, lattice, bar and global basis descend on the remaining labels because at each step the submodule is spanned by a subset of the global basis. Uniqueness of global lifts implies that the map sends every global basis element to the one with the corresponding label. The images of the components in this layer are therefore a direct sum, proving the induction. Matrix entries within any component can thus be read directly in $T$. Every concatenation of LS paths lying in the dominant chamber is the highest label of its component, proving the claimed extension.\hfill$\square$
+\clearpage
+\begin{thebibliography}{99}
+\small
+\setlength{\itemsep}{2.8pt}
+\bibitem{R} F. Röhrich, \emph{Base change between canonical basis and path basis},
+\href{https://arxiv.org/abs/2611.05183v1}{arXiv:2611.05183v1} (2026), §§2--3.
+\bibitem{K1} M. Kashiwara, \href{https://doi.org/10.1215/S0012-7094-91-06321-0}{\emph{On crystal bases of the $Q$-analogue of universal enveloping algebras}},
+Duke Math. J. \textbf{63} (1991), 465--516.
+\bibitem{K2} M. Kashiwara, \href{https://doi.org/10.1215/S0012-7094-93-06920-7}{\emph{Global crystal bases of quantum groups}},
+Duke Math. J. \textbf{69} (1993), 455--485.
+\bibitem{K3} M. Kashiwara, \href{https://doi.org/10.1215/S0012-7094-93-07131-1}{\emph{The crystal base and Littelmann's refined Demazure character formula}},
+Duke Math. J. \textbf{71} (1993), 839--858.
+\bibitem{K4} M. Kashiwara, \href{https://doi.org/10.1090/conm/194/02393}{\emph{Similarity of crystal bases}},
+Contemp. Math. \textbf{194} (1996), 177--186.
+\bibitem{KS} M. Kashiwara and Y. Saito, \emph{Geometric construction of crystal bases},
+Duke Math. J. \textbf{89} (1997), 9--36. \href{https://arxiv.org/abs/q-alg/9606009}{arXiv:q-alg/9606009}, §§2--3.
+\bibitem{L} P. Littelmann, \href{https://doi.org/10.2307/2118553}{\emph{Paths and root operators in representation theory}},
+Ann. of Math. \textbf{142} (1995), 499--525.
+\bibitem{Lu} G. Lusztig, \href{https://doi.org/10.1007/978-0-8176-4717-9}{\emph{Introduction to Quantum Groups}}, Birkhäuser, 1993, reprint 2010.
+\bibitem{BW} H. Bao and W. Wang, \emph{Canonical bases in tensor products revisited},
+\href{https://arxiv.org/abs/1403.0039}{arXiv:1403.0039}, §2.
+\bibitem{LZ} B. Li and H. Zhang, \emph{Composition series of tensor product},
+\href{https://arxiv.org/abs/1003.5416}{arXiv:1003.5416}, §3.
+\end{thebibliography}
+\end{document}

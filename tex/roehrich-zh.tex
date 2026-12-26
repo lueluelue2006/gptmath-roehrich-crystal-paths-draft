@@ -1,0 +1,691 @@
+% XeLaTeX, TeX Live with xeCJK. Run twice for references.
+% The optional illustration cut-example.pdf is supplied in the source archive.
+\documentclass[11pt,a4paper]{article}
+\usepackage[inner=24mm,outer=24mm,top=24mm,bottom=25mm,headheight=15pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb,mathtools,amsthm,mathrsfs}
+\usepackage{fontspec,xeCJK}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\IfFontExistsTF{Noto Serif CJK SC}{
+ \setCJKmainfont{Noto Serif CJK SC}[BoldFont=Noto Serif CJK SC Bold]
+ \setCJKsansfont{Noto Sans CJK SC}[BoldFont=Noto Sans CJK SC Bold]
+}{
+ \setCJKmainfont{FandolSong-Regular.otf}[BoldFont=FandolSong-Bold.otf]
+ \setCJKsansfont{FandolHei-Regular.otf}[BoldFont=FandolHei-Bold.otf]
+}
+\usepackage{xcolor,graphicx,enumitem,booktabs,fancyhdr,titlesec,needspace}
+\definecolor{ink}{HTML}{11344A}
+\definecolor{deep}{HTML}{006660}
+\definecolor{soft}{HTML}{415C6B}
+\definecolor{linecol}{HTML}{9CB8B8}
+\usepackage[unicode,bookmarksnumbered,colorlinks,linkcolor=deep,citecolor=deep,urlcolor=deep]{hyperref}
+\hypersetup{pdftitle={右晶体串与路径切分：Röhrich 猜想 3.8 和 3.14 的证明},
+pdfsubject={可对称化 Kac–Moody 代数的典范基与 LS 路径},pdfauthor={}}
+\linespread{1.16}
+\allowdisplaybreaks[2]
+\setlength{\parindent}{2em}
+\setlength{\parskip}{1.2pt plus 0.6pt}
+\raggedbottom
+\emergencystretch=1.6em
+\widowpenalty=8000
+\clubpenalty=8000
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{soft}典范基与 LS 路径}
+\fancyhead[R]{\small\sffamily\color{soft}Röhrich 猜想 3.8 与 3.14}
+\fancyfoot[C]{\small\sffamily\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\sffamily\color{ink}\thepage}\renewcommand{\headrulewidth}{0pt}}
+\titleformat{\section}{\Large\bfseries\sffamily\color{ink}}{\thesection}{.75em}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{ink}}{\thesubsection}{.7em}{}
+\titlespacing*{\section}{0pt}{2.4ex plus .6ex minus .3ex}{1.15ex}
+\titlespacing*{\subsection}{0pt}{1.8ex plus .4ex minus .2ex}{.8ex}
+\newtheoremstyle{chinese}{6pt plus 2pt}{5pt plus 1pt}{\normalfont}{}{\sffamily\bfseries\color{deep}}{.}{.6em}{}
+\theoremstyle{chinese}
+\newtheorem{lemma}{引理}[section]
+\newtheorem{prop}[lemma]{命题}
+\newtheorem{thm}[lemma]{定理}
+\newtheorem{cor}[lemma]{推论}
+\newtheorem{example}[lemma]{例}
+\newtheorem*{mainthm}{主定理}
+\renewcommand{\proofname}{\textup{\sffamily\bfseries 证明}}
+\renewcommand{\refname}{参考文献}
+\newcommand{\step}[1]{\par\smallskip\noindent\textbf{\sffamily\color{ink}#1}\quad}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\te}{\widetilde e}
+\newcommand{\tf}{\widetilde f}
+\newcommand{\ce}{\check e}
+\newcommand{\cf}{\check f}
+\newcommand{\Bin}{B(\infty)}
+\newcommand{\Uv}{U_q^-(\mathfrak g)}
+\newcommand{\bq}[2]{\genfrac{[}{]}{0pt}{}{#1}{#2}}
+\newcommand{\hi}[2]{\langle h_{#1},#2\rangle}
+\newcommand{\al}{\alpha}
+\newcommand{\la}{\lambda}
+\newcommand{\Om}{\varpi}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\BbbA}{\mathcal A_0}
+\newcommand{\Cw}{\mathcal C}
+\newcommand{\Bb}{\mathcal B}
+\newcommand{\Fword}{\mathsf F}
+\newcommand{\bt}{b_\infty}
+\newcommand{\um}{u_\mu}
+\newcommand{\un}{u_\nu}
+\newcommand{\lab}[1]{\widehat{#1}}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\key}{\kappa}
+\newcommand{\Deg}{\operatorname{deg}}
+\newcommand{\lead}{\operatorname{in}}
+\newcommand{\up}{\mathord{\uparrow}}
+\newcommand{\bd}[1]{\boldsymbol{#1}}
+\newcommand{\coef}[2]{\bigl[#1\bigr]\,#2}
+\newcommand{\ord}{\preceq}
+\newcommand{\rord}{\succeq}
+\newcommand{\hboxp}[1]{\text{\normalfont #1}}
+\setlist[enumerate]{label=\textup{(\roman*)},leftmargin=2.2em,itemsep=.24em,topsep=.3em,parsep=0pt}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\sffamily\bfseries\color{ink}\fontsize{21}{26}\selectfont 右晶体串与路径切分\par}
+\vspace{1.5mm}
+{\sffamily\large\color{ink}Röhrich 猜想 3.8 和 3.14 的证明\par}
+\vspace{2.1mm}
+{\small\color{soft}关于 \href{https://arxiv.org/abs/2611.05183v1}{arXiv:2611.05183v1} 第 3.4 节的研究札记\par}
+\end{center}
+\noindent\textbf{摘要}\quad
+按原文 Remark 3.9 的路径约定，两条猜想对一切可对称化 Kac--Moody 代数成立。
+我们给出从 $\Bin$ 的右晶体串恢复路径各点的公式，并在张量积切点证明一个精确的串参数等式。前者控制所有非零项，后者将修正根算子的系数化为通常的 Kashiwara 串系数。伸缩只用于晶体标签。附录讨论原文中“占优路径”取更宽含义时的结论。
+
+\section{结论与路径约定}\label{sec:theorem}
+取可对称化 Kac--Moody 代数 $\mathfrak g$，以 $I$ 为简单根指标集。用 \cite{R} 的单连通根数据、下整体基、$q=0$ 晶体和余乘法。设
+\[
+  \la=\la_1+\cdots+\la_m,\qquad
+  \la_k\in P_+,\qquad
+  \eta=\pi_{\la_1}*\cdots *\pi_{\la_m},\qquad \pi_\gamma(t)=t\gamma .
+\]
+在所有路径上使用相同的因子分段和线性参数。$B(\eta)$ 是包含 $\eta$ 的最高权分支，即 Cartan 分支。记 $G_\pi=G_\la(b_\pi)$。
+写 $u\rord v$ 表示 $u-v\in\sum_{j\in I}\R_{\ge 0}\al_j$，而 Weyl 群 $W$ 中用通常的 Bruhat 序。形状 $\gamma$ 的一段的方向以 $W/W_\gamma$ 的最短代表表示，$W_\gamma$ 是 $\gamma$ 的稳定子。设
+\[
+ P_j(w)=\max\{w,s_jw\},\qquad
+ x_j(\pi,\pi')=\max\{x:\ \pi'(t)-\pi(t)\in\R\al_j\ \ (0\le t\le x)\}.
+\]
+若 $x=x_j(\pi,\pi')<1$，用 $\tau,\sigma$ 分别表示 $\pi,\pi'$ 在 $x$ 紧右方的方向。
+
+\begin{mainthm}
+对任意 $\pi\in B(\eta)$、$i\in I$ 及整数 $n\ge0$，在展开
+\[
+  f_i^{(n)}G_\pi=\sum_{\pi'}F_{\pi,\pi'}^{i,n}G_{\pi'},\qquad
+  e_iG_\pi=\sum_{\pi'}E_{\pi,\pi'}^{i}G_{\pi'}
+\]
+中，系数属于 $\Z[q,q^{-1}]$，并有如下结论。
+\begin{enumerate}
+\item[\textup{(F)}] 若 $F_{\pi,\pi'}^{i,n}\ne0$，则 $\pi'(t)\rord\pi(t)-n\al_i$ 处处成立。在 $x_i<1$ 处有 $\sigma<P_i(\tau)$。若此时 $\pi'(x_i)-\pi(x_i)=-n\al_i$，还满足 $\sigma<\tau$。
+\item[\textup{(E)}] 若 $E_{\pi,\pi'}^i\ne0$，则 $\pi'(t)\rord\pi(t)$ 处处成立，且在初次不同处新方向严格小于原方向，即 $\pi'\succ_+\pi$。对每个 $j$，若 $x_j<1$，则 $\sigma<P_j(\tau)$。若 $\pi'(x_j)=\pi(x_j)$，还满足 $\sigma<\tau$。
+\end{enumerate}
+\noindent\textbf{精确系数}\quad 令 $H(t)=\hi{i}{\pi(t)}$。取最大的 $t_0$ 使 $H$ 在 $[0,t_0]$ 上不增，并从 $t_0$ 起沿第一段不减区间，取能达到的最大整数升幅 $M$。令 $p=-H(t_0)$。若 $0<n\le M$，则
+\begin{equation}\label{eq:goal}
+ \cf_i^{\,n}\pi\in B(\eta),\qquad
+ F_{\pi,\cf_i^{\,n}\pi}^{i,n}
+  =\bq{p+n}{n}_i=\bq{\check\eps_i(\pi)+n}{n}_i .
+\end{equation}
+$n=0$ 的结论为恒等式。
+\end{mainthm}
+
+\step{平台处的记号}
+$\cf_i$ 从第一个谷底的右端开始，反射紧接的一个单位上升，之后将路径平移 $-\al_i$。
+$\ce_i$ 反射谷底左端之前的最后一个单位下降，之后平移 $+\al_i$。
+在 \cite[§3.1]{R} 的记号里，定义 $y^-$ 时严格下降的区间应读成 $[y^-,x^-]$。这是该文图 1 所画的操作。
+若照排印的 $[y^-,x]$ 理解，在 $x^-<x$ 时根本不存在这样的 $y^-$。
+例如 $A_2$ 中取 $\eta=\pi_{\Om_1}*\pi_{\Om_2}*\pi_{\Om_1}$ 和 $\pi=\tf_1\eta$，三个因子的 $H_1$ 端点依次是 $-1,-1,0$。记 $\check\eps_i(\pi)=\max\{k\ge0:\ce_i^k\pi\ne0\}$。
+
+\step{证明思路}
+把 $b_\pi$ 唯一提升到 $\Bin$，从右边按 $w$ 的约化表达式逐次取尽可去掉的简单根。记剩余元素的次数为 $R_w(b_\pi)$。我们将证明
+\begin{equation}\label{eq:preview}
+ \boxed{\quad \pi(t)=\max_{w\in W}\bigl\{w\eta(t)-R_w(b_\pi)\bigr\}.\quad}
+\end{equation}
+对每个 $t$，最大值由同一个 $w$ 在所有简单根坐标上同时达到。还要控制余量仅沿一条简单根的情形，以得到严格的 Bruhat 界。
+计算 \eqref{eq:goal} 则需要比 \eqref{eq:preview} 更精确的事实，即在一个合适的切点之前作普通晶体操作时，整串右参数保持不变。
+
+\section{右晶体串与典范基子空间}\label{sec:filtration}
+
+\subsection{记号及标准事实}
+写 $U=\Uv$，$Q_+=\sum_i\Z_{\ge0}\al_i$，$q_i=q^{(\al_i,\al_i)/2}$，$K_i=q_i^{h_i}$。对 $b\in\Bin$ 写 $|b|=-\wt_\infty(b)\in Q_+$，$\bt$ 是 $1$ 的晶体标签。
+$\te_j^*=*\te_j*$，$\tf_j^*=*\tf_j*$，$\eps_j^*(b)=\eps_j(b^*)$，其中 $*$ 为固定各 $f_j$ 的反自同构。
+称一个子空间\textbf{与典范基相容}，如果它由典范基的一个子集张成。
+下文使用 Kashiwara 的整体基与投影定理 \cite{K1,K2}。对任意 $\rho\in P_+$，把 $b\in B(\rho)$ 和它在 $\Bin$ 的唯一非零原像用同一字母记，故
+\begin{equation}\label{eq:proj}
+   |b|=\rho-\wt_\rho b,\qquad
+   G(b)u_\rho=G_\rho(b),\qquad
+   \eps_j^\infty(b)=\eps_j^\rho(b).
+\end{equation}
+称投影非零的标签为存活标签。$b\in\Bin$ 在 $B(\rho)$ 中存活当且仅当 $\eps_j^*(b)\le\hi{j}{\rho}$ 对每个 $j$ 成立。
+提升保持所有非零晶体箭头。用 $[G(b)]X$ 记 $X\in U$ 中下整体基向量 $G(b)$ 的系数。
+
+由通常的左乘串公式与 $*G(b)=G(b^*)$（见 \cite[§2.2, (14)]{R}、\cite{K1,K3}）有
+\begin{align}
+ f_j^{(a)}G(b)&=\bq{\eps_j(b)+a}{a}_jG(\tf_j^a b)
+       +\sum_{\eps_j(c)>\eps_j(b)+a}u_cG(c),\label{eq:tri}\\
+ G(b) f_j^{(a)}&=\bq{\eps_j^*(b)+a}{a}_j G((\tf_j^*)^a b)
+       +\sum_{\eps_j^*(c)>\eps_j^*(b)+a}v_cG(c).
+       \label{eq:trir}
+\end{align}
+只需 $a=1$ 的公式，迭代后除以量子阶乘即得一般式。由 \eqref{eq:trir} 在各次数内作三角消元，左理想 $Uf_j^{(a)}$ 的典范基标签正是 $\eps_j^*\ge a$ 的元素。由此也可从投影的核 $\sum_j Uf_j^{(\hi{j}{\rho}+1)}$ 读出存活判据。
+
+固定约化表达式 $w=s_{j_h}\cdots s_{j_1}$。从最右的 $j_1$ 开始，令
+\begin{equation}\label{eq:strings}
+ b^{(0)}=b,\qquad a_k=\eps_{j_k}^*(b^{(k-1)}),\qquad
+ b^{(k)}=(\te_{j_k}^*)^{a_k}b^{(k-1)} .
+\end{equation}
+记 $\bd a_w(b)=(a_1,\ldots,a_h)$，$D_w b=b^{(h)}$，$R_w(b)=|D_w b|$。向量 $\bd a$ 的字典序从第一个坐标开始比较。定义
+\[
+  \Fword(\bd a)=f_{j_h}^{(a_h)}\cdots f_{j_1}^{(a_1)},\qquad
+  U(w)=\operatorname{span}_{\Q(q)}\{\Fword(\bd a):\bd a\in\Z_{\ge0}^h\}.
+\]
+由 \eqref{eq:trir} 从右往左逐次比较可得
+\begin{equation}\label{eq:lex}
+ \coef{G(b)}{G(d)\Fword(\bd a)}\ne0
+ \quad\Longrightarrow\quad
+ \bd a_w(b)\ge_{\rm lex}\bd a.
+\end{equation}
+等号时必有 $D_w b=d$，且系数为 $1$。反过来，$G(b)$ 在 $G(D_w b)\Fword(\bd a_w(b))$ 中的系数恰为 $1$。事实上，最右一步若输出的 $\eps_{j_1}^*$ 恰为 $a_1$，输入就只能是 $b^{(1)}$，随后逐步重复。
+
+\subsection{一个带次数上界的子空间}
+对 $\delta\in Q_+$ 定义
+\[
+ U_{\ord\delta}=\bigoplus_{0\ord\beta\ord\delta}U_{-\beta},
+ \qquad L_w(\delta)=U_{\ord\delta}\,U(w).
+\]
+下式是控制非首项的关键。
+\begin{prop}\label{prop:filtration}
+ 对每个约化表达式都有
+ \begin{equation}\label{eq:filtration}
+ L_w(\delta)=\bigoplus_{R_w(b)\ord\delta}\Q(q)\,G(b).
+ \end{equation}
+\end{prop}
+
+\begin{proof}
+先证明一个单根步骤。设 $C\subset U$ 与典范基相容，且在右 $q$-导子 $\partial=*e'_j*$ 下稳定。令 $S=\sum_{a\ge0}Cf_j^{(a)}$。
+设 $p$ 为右串分解
+\[
+  U=\bigoplus_{a\ge0}(\ker\partial)f_j^{(a)}
+\]
+到第零项的投影。因为 $\partial(x f_j^{(a)})=q_j^{1-a}x f_j^{(a-1)}$ 对 $x\in\ker\partial,\ a>0$ 成立，$C$ 中元素的每个串分量的系数都是某个 $p\partial^a$ 的值乘一个非零标量。因此
+\[
+ S=\bigoplus_{a\ge0}p(C)f_j^{(a)} .
+\]
+为看清反向包含，对 $x\in C$ 先用最高次的 $\partial^a$ 提出最高串系数，再逐项减去已提出的系数乘相应的右除幂。全过程在对 $\partial$ 和右乘 $f_j$ 稳定的 $S$ 内进行，故 $p(C)\subset S$。
+
+由 $\ker p=Uf_j$ 知道 $p(C)$ 的一组基是 $pG(c)$，其中 $G(c)\in C$ 且 $\eps_j^*(c)=0$。因而
+\[
+ H_{c,a}=pG(c)f_j^{(a)}\qquad (G(c)\in C,\ \eps_j^*(c)=0,\ a\ge0)
+\]
+是 $S$ 的一组基。断言
+\begin{equation}\label{eq:H}
+ H_{c,a}=G((\tf_j^*)^a c)
+       +\sum_{\eps_j^*(z)>a}h_zG(z),\qquad h_z\in q\Q[q].
+\end{equation}
+首先 $pG(c)-G(c)\in Uf_j$，故三角性来自 \eqref{eq:trir}。
+其次 $p=1-\tf_j^*\te_j^*$ 在晶格上成立，且 $H_{c,a}=(\tf_j^*)^a pG(c)$，故其模 $q$ 的像是 $(\tf_j^*)^a c$。
+最后，$\partial$ 保持由除幂生成的 Laurent 整式型，因为对 $f_j^{(a)}$ 只带来因子 $q_j^{1-a}$，对乘积使用扭曲 Leibniz 公式。逐次提出最高串系数所需的标量均为 $q_j$ 的幂。因此 $p$ 也保持该整式型。结合晶格性质即得 \eqref{eq:H}。
+
+固定一个次数，对 $a$ 作下降归纳。$S$ 在 bar 对合下稳定，故 $\overline H_{c,a}-H_{c,a}\in S$。由 \eqref{eq:H}，此差在 $H$ 基中只含第二指标大于 $a$ 的元素，因同一指标的首项彼此不同。按归纳假设，这些元素已由相应的典范基向量张成。于是 \eqref{eq:H} 中任何没有被选中的标签的系数都满足 $h_z=\overline h_z$。它又在 $q\Q[q]$ 中，只能为零。这证明了
+\[
+ G(b)\in S\quad\Longleftrightarrow\quad
+ G\bigl((\te_j^*)^{\eps_j^*(b)}b\bigr)\in C
+\]
+及 $S$ 与典范基相容。各固定次数仅涉及有限多项，故下降归纳合法。
+
+现在从 $U_{\ord\delta}$ 依次向右乘 $f_{j_h},\dots,f_{j_1}$ 的所有除幂并取线性张成。每个中间空间都对所有右 $q$-导子稳定，因为在生成单项式上，求导只会删去一个相应的字母。反向读出上述单根步骤的标签条件，正是 \eqref{eq:strings} 和 \eqref{eq:filtration}。
+\end{proof}
+
+\begin{cor}\label{cor:R}
+ 若 $G_\la(c)$ 在 $f_i^{(n)}G_\la(b)$ 中出现，或 $G(c)$ 在 $f_i^{(n)}G(b)$ 中出现，则
+ \begin{equation}\label{eq:fineq}
+ R_w(c)\ord R_w(b)+n\al_i .
+ \end{equation}
+ 若 $G_\la(c)$ 在 $e_iG_\la(b)$ 中出现，则
+ \begin{equation}\label{eq:eineq}
+ R_w(c)\ord R_w(b).
+ \end{equation}
+ 这些断言对每个 $w$ 的每个约化表达式都成立。
+\end{cor}
+\begin{proof}
+左乘 $f_i^{(n)}$ 将 $L_w(\delta)$ 送入 $L_w(\delta+n\al_i)$，给出 \eqref{eq:fineq}。
+对 $x\in U$ 齐次，$e_ixu_\la=[e_i,x]u_\la$ 是 $e'_i(x)u_\la$ 与 $e''_i(x)u_\la$ 的线性组合。这两个扭曲导子都保持 $L_w(\delta)$，理由仍是删去一个字母。再用 \eqref{eq:proj} 与命题 \ref{prop:filtration}。系数的 Laurent 整性来自 $V(\la)$ 的整体基整式型。
+\end{proof}
+
+\subsection{初方向与约化表达式无关性}
+对 $b\in B(\rho)$ 定义 $\key_\rho(b)$ 为它在\textbf{直线}模型 $B(\pi_\rho)$ 中的 LS 初方向，取最短代表。对 $w\in W$ 有
+\begin{equation}\label{eq:demazure}
+ R_w(b)=0\quad\Longleftrightarrow\quad
+ G_\rho(b)\in U(w)u_\rho
+ \quad\Longleftrightarrow\quad \key_\rho(b)\le w .
+\end{equation}
+第一等价来自 $\delta=0$ 和投影定理。第二等价是 Demazure 晶体的路径刻画 \cite{K3,L}。为明确方向，下面也给出推导。
+
+若 $w=s_jv>v$，将命题 \ref{prop:filtration} 的单根步骤取 $*$，得到 $U(w)$ 的标签集为从 $U(v)$ 的标签施加任意次 $\tf_j$ 的结果。这是因为得到的每条完整晶体串，其顶点在原标签集中。投影后也成立，因为任何存活的标签的整条向上晶体串都存活。
+为处理奇异权，注意若 $a\in W^\rho$ 且 $s_ja\rho\ne a\rho$，则 $s_ja\in W^\rho$。事实上，$a$ 将稳定子根系的正根送到正根，且没有一个送到 $\al_j$，故左乘 $s_j$ 后它们仍为正根。
+
+在 LS 模型中，$\tf_j$ 只能保持初方向或将它由 $a$ 变成 $s_ja>a$。因此从初方向 $\le v$ 出发只能得到初方向 $\le w$。反过来，若 $a\le w$ 但 $a\not\le v$，Bruhat 提升性质给出 $s_ja<a$ 且 $s_ja\le v$。这时初段的 $j$-高度严格下降，$\te_j^{\max}$ 反射初段，故所得方向是 $s_ja$。这证明了归纳步骤。由 \eqref{eq:demazure}，在任一固定次数取充分大的 $\rho$ 使投影单射，即知 $U(w)$ 与表达式无关。再由 \eqref{eq:filtration}，$R_w$ 也与表达式无关。记号 $D_w,\bd a_w$ 均相对于选定的约化表达式，比较时使用同一个表达式。
+
+
+\section{在张量积切点恢复整串参数}\label{sec:cut}
+设 $\mu,\nu\in P_+$，$\la=\mu+\nu$。若 $b\in B(\la)$ 在 Cartan 嵌入下对应 $l\otimes r\in B(\mu)\otimes B(\nu)$，记 $b\longmapsto l\otimes r$。记将最高向量送至 $\um\otimes\un$ 的模嵌入为 $\iota_{\mu,\nu}$。在纯张量基下有
+\begin{equation}\label{eq:tensor}
+ \iota_{\mu,\nu}G_\la(b)
+   =G_\mu(l)\otimes G_\nu(r)
+   +\sum_{\wt_\mu l'\succ\wt_\mu l}
+      z_{l',r'}G_\mu(l')\otimes G_\nu(r').
+\end{equation}
+这里 $\succ$ 表示差在 $Q_+\setminus\{0\}$ 中。首项系数为 $1$，其余项的第一权严格升高。这是整体基张量积定理与 Cartan 嵌入的相容性，见 \cite[§2.3]{R}、\cite[定理 2.9 和命题 2.11]{BW}。具体地，把 \cite{BW} 的因子次序反转，再在各因子上取 bar 并令 $q\mapsto q^{-1}$，就得到本文的 $\Delta(f_i)=f_i\otimes1+K_i\otimes f_i$ 以及 $q=0$ 晶格。模嵌入与单根串分解相容，所以模 $q$ 的标签就是 $l\otimes r$。严格升高来自准 $R$ 矩阵的非常数项属于 $U^+_\xi\otimes U^-_{-\xi}$，$\xi\in Q_+\setminus\{0\}$。
+
+\subsection{第一因子的权界}
+对约化表达式 $w=s_{j_h}\cdots s_{j_1}$，置
+\[
+ w_0'=\id,\quad w_k'=s_{j_k}\cdots s_{j_1},\quad
+ m_k=\hi{j_k}{w_{k-1}'\mu},\quad
+ \bd m=\bd m_w(\mu)=(m_1,\ldots,m_h).
+\]
+各 $m_k$ 非负，$\Fword(\bd m)\um=u_{w\mu}$。
+$U(w)\um$ 中所有权都 $\rord w\mu$，由 \eqref{eq:demazure} 即得，因为初方向 $\le w$ 的 LS 路径其余方向也都 $\le w$。并且
+\begin{equation}\label{eq:force}
+ \Fword(\bd t)\um\ne0,\quad\wt(\Fword(\bd t)\um)=w\mu
+ \quad\Longrightarrow\quad \bd t=\bd m.
+\end{equation}
+事实上写 $w=s_jv>v$，$m=\hi{j}{v\mu}$。最后一步的指数若小于 $m$，前一步的权便严格低于 $v\mu$。若大于 $m$，前一步的权为 $v\mu+k\al_j$，$k>0$，这也不可能，因为 $v^{-1}\al_j$ 为正根，且可积模的权集在 $W$ 下不变。剥去这一步归纳即可。
+
+\begin{lemma}\label{lem:bound}
+ 若 $b\longmapsto l\otimes r$，则对每个 $w$，
+ \begin{equation}\label{eq:slack}
+  A_w(b;\mu):=\wt_\mu l-w\mu+R_w(b)\rord0 .
+ \end{equation}
+ 若 $A_w(b;\mu)\in\R_{\ge0}\al_j$，则 $\key_\nu(r)\le P_j(w)$。若 $A_w(b;\mu)=0$，则 $\key_\nu(r)\le w$。
+\end{lemma}
+\begin{proof}
+置 $\delta=R_w(b)$。按 \eqref{eq:filtration}，$G(b)\in L_w(\delta)$。
+将 $xY\in U_{-\beta}U(w)$，$\beta\ord\delta$，作用于 $\um\otimes\un$。
+逐项展开 $Y$ 中有序单项式的余乘法，略去权上的标量，两边仍为 $U(w)$ 单项式，第一因子所得权为 $\xi\rord w\mu$。再把 $x$ 的次数分成 $\beta_L,\beta_R\in Q_+$。若最终第一权为 $\zeta$，则
+\begin{equation}\label{eq:three}
+ \zeta-w\mu+\delta=(\xi-w\mu)+(\delta-\beta)+\beta_R.
+\end{equation}
+三项全非负。由 \eqref{eq:tensor} 的首项就得到 \eqref{eq:slack}。若左边仅沿 $\al_j$，则 $\beta_R$ 也仅沿 $\al_j$，相应第二因子落在 $\sum_{a\ge0}f_j^{(a)}U(w)\un=U(P_j(w))\un$ 中。这里在 $s_jw<w$ 时使用 $U(w)$ 对左乘 $f_j$ 稳定。若左边为零，第二因子落在 $U(w)\un$ 中。这些空间均与典范基相容，故 \eqref{eq:demazure} 给出所需结论。
+\end{proof}
+
+\subsection{何时达到权界}
+对 $l\in B(\mu)$ 定义
+\[
+  Q_w^\mu(l)=\wt_\mu l-w\mu+R_w(l)
+     =\mu-w\mu-|l|+R_w(l)\rord0 ,
+\]
+其中非负性是引理 \ref{lem:bound} 取 $\nu=0$ 的情形。由 \eqref{eq:lex}，向量 $G(D_w l)\Fword(\bd a_w(l))\um$ 包含 $G_\mu(l)$。因此 \eqref{eq:force} 给出
+\begin{equation}\label{eq:Qzero}
+ Q_w^\mu(l)=0\quad\Longleftrightarrow\quad
+ \bd a_w(l)=\bd m_w(\mu).
+\end{equation}
+事实上，当左边为零时，$\Fword(\bd a_w(l))\um$ 非零且权为 $w\mu$，反向由次数相加即可。
+
+我们要用到 Kashiwara 严格嵌入 \cite[定理 3.2.2]{KS}
+\begin{equation}\label{eq:psi}
+ \Psi_j:\Bin\hookrightarrow\Bin\otimes B_j,\qquad
+ b\longmapsto(\te_j^*)^a b\otimes z_j(a),\quad a=\eps_j^*(b).
+\end{equation}
+这里 $z_j(a)$ 是初等晶体中权为 $-a\al_j$ 的元素，$\eps_j(z_j(a))=a$，$\varphi_j(z_j(a))=-a$，其他指标的两函数均为 $-\infty$。迭代后得到
+\[
+ \Psi_w(b)=D_w b\otimes Z(\bd a_w(b)),\qquad
+ Z(\bd a)=z_{j_h}(a_h)\otimes\cdots\otimes z_{j_1}(a_1).
+\]
+空串 $Z(\varnothing)$ 为权零的张量单位，所有 $\eps_i,\varphi_i$ 都是 $-\infty$。张量积规则给出
+\begin{equation}\label{eq:basic}
+ \eps_i(D_w b)\le\eps_i(b),\qquad
+ \varphi_i^\infty(b)=\eps_i(b)-\hi{i}{|b|}\ge-\eps_i^*(b).
+\end{equation}
+第二个不等式只用单步 $\Psi_i$ 的最右因子。
+
+\begin{lemma}\label{lem:Q}
+ 若 $l\otimes r$ 在 Cartan 分支中，取 $w=\key_\nu(r)$，则 $Q_w^\mu(l)=0$。
+\end{lemma}
+\begin{proof}
+从最高点沿 $\tf_i$ 归纳。最高点处 $w=1$，结论显然。若 $\tf_i$ 作用在左因子，$w$ 不变，且
+\[
+ Q_w^\mu(\tf_i l)\ord Q_w^\mu(l)
+\]
+由 \eqref{eq:tri} 和 \eqref{eq:fineq} 成立。若作用在右因子且初方向不变，结论也保持。
+
+剩下的情形是右因子的初方向从 $w$ 变成 $s_iw>w$。在右因子的直线模型中，$\tf_i$ 改变初段要求全局最低高度在起点取得，故 $\eps_i(r)=0$。张量积规则给出 $\varphi_i^\mu(l)=0$。令 $d=D_w l$，$m=\hi{i}{w\mu}\ge0$。由归纳假设 $|d|=w\mu-\wt_\mu l$，故
+\[
+ -\eps_i^*(d)\le\varphi_i^\infty(d)
+  \le \eps_i^\mu(l)+\hi{i}{\wt_\mu l}-m=-m.
+\]
+这里用到了 \eqref{eq:basic} 和 \eqref{eq:proj}。在原表达式左端加上 $s_i$，便有
+\[
+ 0\ord Q_{s_iw}^\mu(l)=Q_w^\mu(l)+(m-\eps_i^*(d))\al_i\ord0 .
+\]
+这完成了归纳。
+\end{proof}
+
+\subsection{精确的串参数等式}
+\begin{thm}\label{thm:split}
+ 设 $l\in B(\mu),\ r\in B(\nu)$。若 $w\in W$ 满足
+ \begin{equation}\label{eq:condition}
+ Q_w^\mu(l)=0,\qquad \key_\nu(r)\le w ,
+ \end{equation}
+ 则 $l\otimes r$ 在 Cartan 分支中。其原像 $b\in B(\la)$ 满足
+ \begin{equation}\label{eq:split}
+  \boxed{\quad \bd a_w(b)=\bd m_w(\mu)+\bd a_w(r),\qquad D_w b=D_w l .\quad}
+ \end{equation}
+ 特别地，$\wt_\mu l=w\mu-R_w(b)$。对已知在 Cartan 分支中的张量，总能取 $w=\key_\nu(r)$。
+\end{thm}
+\begin{proof}
+写 $d=D_w l,\ \delta=|d|,\ \bd m=\bd m_w(\mu)$。由假设 $\wt_\mu l=w\mu-\delta$。先观察 $L_w(\delta)$ 中任一元素作用于 $\um\otimes\un$ 所得的向量。按 \eqref{eq:three}，第一权都 $\rord w\mu-\delta$。由于该空间与典范基相容，其每个存活的典范基向量也有同样的界。由 \eqref{eq:tensor}，投影到第一权\textbf{恰为} $w\mu-\delta$ 时，只可能留下这些向量的首项。所以在这一权上出现的纯张量标签都在 Cartan 分支中，系数也等于对应的整体基系数。
+
+以 $\operatorname{pr}$ 表示此权投影。对 $|z|=\delta$，\eqref{eq:three} 的三项必须同时为零。由 \eqref{eq:force}，$\Fword(\bd t)$ 分到第一因子的除幂指数必须逐项等于 $\bd m$，而 $G(z)$ 必须全部作用在第一因子。因此若某个 $t_k<m_k$，投影为零，否则
+\begin{equation}\label{eq:forcedprojection}
+ \operatorname{pr}\bigl(G(z)\Fword(\bd t)(\um\otimes\un)\bigr)
+  =G(z)u_{w\mu}\otimes\Fword(\bd t-\bd m)\un .
+\end{equation}
+为核对标量，写 $j=j_k,\ s=t_k-m_k$。所用的余乘法项为
+$q_j^{s m_k}K_j^s f_j^{(m_k)}\otimes f_j^{(s)}$。左边施行除幂后极端权为 $w_k'\mu$，其 $j$ 配对是 $-m_k$，恰好抵消前面的 $q_j^{s m_k}$。$G(z)$ 只用到 $G(z)\otimes1$ 这一项。
+
+取 $X=G(d)\Fword(\bd m+\bd a_w(r))$。由 \eqref{eq:Qzero} 和 \eqref{eq:demazure}，$\bd a_w(l)=\bd m$ 且 $D_w r=\bt$。于是 \eqref{eq:forcedprojection} 右边的两个因子按 \eqref{eq:lex} 分别含有 $G_\mu(l)$ 和 $G_\nu(r)$，系数均为 $1$。按上段的首项观察，存在 $b\longmapsto l\otimes r$，且 $G(b)$ 在 $X$ 中出现。因此
+\[
+ R_w(b)\ord\delta,\qquad
+ \bd a_w(b)\ge_{\rm lex}\bd m+\bd a_w(r).
+\]
+另一方面 \eqref{eq:slack} 给出 $R_w(b)\rord w\mu-\wt_\mu l=\delta$。故 $R_w(b)=\delta$。
+
+再取 $X_b=G(D_w b)\Fword(\bd a_w(b))$。它也在 $L_w(\delta)$ 中，且 $G(b)$ 的系数是 $1$。其权投影必含 $G_\mu(l)\otimes G_\nu(r)$。由 \eqref{eq:forcedprojection}，$\bd a_w(b)-\bd m$ 逐项非负，且 $\Fword(\bd a_w(b)-\bd m)\un$ 含 $G_\nu(r)$。由 \eqref{eq:lex}
+\[
+ \bd a_w(r)\ge_{\rm lex}\bd a_w(b)-\bd m .
+\]
+合并两式得参数等式。对 $X$ 用 \eqref{eq:lex} 的等号情形得 $D_w b=d$。末句由引理 \ref{lem:Q} 得到。
+\end{proof}
+
+\section{从整数切分到任意路径点}\label{sec:geometry}
+\subsection{伸缩只作用于晶体}
+记 $S_N$ 为 Kashiwara 相似映射，$N$ 为正整数 \cite{K4}。在路径模型中它将 $\pi$ 送到 $N\pi$，并把 $\te_i,\tf_i$ 变成相应的 $N$ 次幂。下列兼容式将在去掉分母时使用
+\begin{equation}\label{eq:scale}
+ \bd a_w(S_N b)=N\bd a_w(b),\qquad
+ D_w(S_N b)=S_N(D_w b),\qquad R_w(S_N b)=N R_w(b).
+\end{equation}
+为避免对非整切点额外作假设，给出验证。把 $\Bin$ 中从 $\bt$ 出发的每一个 $\tf_j$ 替换为 $\tf_j^N$。在所涉及的有界次数取充分大的最高权 $\Lambda$，使投影到 $B(\Lambda)$ 和 $B(N\Lambda)$ 在相应次数单射。路径的直接伸缩说明此定义与生成字无关、为单射，且使通常的 $\eps_i,\varphi_i$ 和权乘 $N$。对于任意存活的投影，沿同一生成字得到的路径仍为 $N\pi$。
+
+在 \eqref{eq:psi} 的两个因子上分别施行 $S_N$ 和 $z_j(a)\mapsto z_j(Na)$。张量积规则的严格不等式若在左侧成立，伸缩后前 $N$ 次下降都选左因子。否则都选右因子。对 $i\ne j$ 更是只有左因子可选。由从最高点的归纳，这一操作与 $\Psi_j$ 交换。故有 \eqref{eq:scale}，并有 $S_N(\tf_j^* b)=(\tf_j^*)^N S_N b$。存活判据也说明 $S_N b$ 在 $N\la$ 存活当且仅当 $b$ 在 $\la$ 存活。
+
+\subsection{路径公式与紧右方向}
+对 $\pi\in B(\eta)$，记 $b$ 为其 $\Bin$ 标签。若 $t$ 为有理数，取 $N$ 使切开 $N\eta$ 后的每段形状为整占优权。特别地
+\[
+ \mu=N\eta(t),\qquad \nu=N(\la-\eta(t)).
+\]
+前后两段分别从零开始计，记 $S_N b\longmapsto l\otimes r$。其路径就是 $N\pi$ 在 $t$ 处切出的两段，因切开直线并作共同的重参数化不改变根算子，且从最高张量出发的每一个分组都在其 Cartan 分支内。因此 $\wt_\mu l=N\pi(t)$。
+
+\begin{prop}\label{prop:formula}
+ 对所有 $t\in[0,1]$ 与 $w\in W$，
+ \begin{equation}\label{eq:slopemax}
+    \pi(t)\rord w\eta(t)-R_w(b).
+ \end{equation}
+ 每个 $t$ 都有一个 $w$ 使之取等。若 $t$ 有理，可取上述 $w=\key_\nu(r)$。
+\end{prop}
+\begin{proof}
+有理情形直接由 \eqref{eq:slack}、定理 \ref{thm:split} 和 \eqref{eq:scale} 除以 $N$ 得到。为处理实参数，置 $v=\key_\la(b)$。由 \eqref{eq:demazure} 及伸缩，$G(S_N b)\in U(v)$。余乘法使其像落入 $U(v)\um\otimes U(v)\un$，故由 \eqref{eq:tensor} 的首项知 $\key_\nu(r)\le v$。Bruhat 区间 $[1,v]$ 有限。沿趋于任意实切点的有理数列选取等号方向不变的子列，即得结论。这也证明了 \eqref{eq:preview}。
+\end{proof}
+
+令 $p_\gamma:W\to W^\gamma$ 为抛物商的最短代表投影。它保 Bruhat 序，并满足 $p_\gamma(s_jv)=p_\gamma(s_jp_\gamma(v))$。
+\begin{lemma}\label{lem:first}
+ 在形状为 $\gamma$ 的第一个因子上，$\pi$ 的实际初方向为 $p_\gamma(\key_\la(b))$。
+ 因而对有理切点 $t<1$，若紧右方属于形状为 $\gamma$ 的因子，则紧右方向为 $p_\gamma(\key_\nu(r))$。切剩的正比例形状与 $\gamma$ 有相同的稳定子。
+\end{lemma}
+\begin{proof}
+记初方向为 $\tau$，写 $v=\key_\la(b)$。在首段内取 $t$，使局部参数 $s>0$ 为充分小的有理数。此时 $\eta(t)=s\gamma,\ \pi(t)=s\tau\gamma$。命题 \ref{prop:formula} 给出某个 $w$ 使
+\[
+  s(\gamma-\tau\gamma)=s(\gamma-w\gamma)+R_w(b).
+\]
+左边所有简单根坐标均可取为小于 $1$。右边两项都非负，末项为整根格元素，故 $R_w(b)=0$。由 \eqref{eq:demazure} 有 $v\le w$。又 $R_v(b)=0$，所以
+\[
+   s\tau\gamma\rord sv\gamma\rord sw\gamma=s\tau\gamma .
+\]
+于是 $\tau=p_\gamma(v)$。把这一结论用于切开的后段即得第二句。
+\end{proof}
+
+\subsection{证明两条猜想的支撑断言}
+设 $b,c$ 为 $\pi,\pi'$ 的提升。在 $f_i^{(n)}$ 的情形置 $\beta=n\al_i,\ j=i$，在 $e_i$ 的情形置 $\beta=0$ 并任取 $j\in I$。若相应系数非零，推论 \ref{cor:R} 给出 $R_w(c)\ord R_w(b)+\beta$。对每个 $t$ 选择使 $\pi$ 在 \eqref{eq:slopemax} 取等的 $w$，从而
+\begin{equation}\label{eq:pathineq}
+ \pi'(t)\rord w\eta(t)-R_w(c)\rord \pi(t)-\beta .
+\end{equation}
+
+若 $x=x_j(\pi,\pi')<1$，则 $x$ 是共同折线分段的有理端点，或为 $0$。取共同伸缩因子 $N$，在 $x$ 处切分为 $l\otimes r$ 与 $l'\otimes r'$，取 $w=\key_\nu(r)$。由定理 \ref{thm:split} 和 \eqref{eq:scale} 得
+\begin{equation}\label{eq:gap}
+ 0\ord A_w(S_Nc;\mu)
+ =N\bigl(\pi'(x)-\pi(x)+R_w(c)-R_w(b)\bigr)
+ \ord N\bigl(\pi'(x)-\pi(x)+\beta\bigr).
+\end{equation}
+右边只沿 $\al_j$，故引理 \ref{lem:bound} 给出 $\key_\nu(r')\le P_j(w)$。若右边为零，则 $\key_\nu(r')\le w$。由引理 \ref{lem:first}，记紧右因子的形状为 $\gamma$，有
+\[
+ \tau=p_\gamma(w),\qquad
+ \sigma=p_\gamma(\key_\nu(r'))\le p_\gamma(P_j(w))\le P_j(\tau).
+\]
+若 \eqref{eq:gap} 右边为零，还得到 $\sigma\le\tau$。
+由 $x$ 的最大性，紧右方向的差 $\sigma\gamma-\tau\gamma$ 不在 $\R\al_j$ 中。所以 $\sigma$ 既不等于 $\tau$ 也不等于 $s_j\tau$，上面的界均为所需严格界。
+
+对 $e_i$，再取两路径初次分开的时刻 $z$。此时 $\pi'(z)=\pi(z)$，可在 $z$ 处用相同的 \eqref{eq:gap}，得到新方向 $\le$ 原方向，且因两者不同而严格小于。终权相差 $\al_i$ 保证两路径确实不同。这给出原文定义的字典序和 $\pi'\succ_+\pi$，从而证明猜想 3.14 和猜想 3.8(i),(ii)。
+
+\section{精确系数与修正根算子}\label{sec:coefficient}
+
+\subsection{切点之前的普通晶体操作}
+以下两个引理说明如何用整串参数确定一个指定项的系数。
+\begin{lemma}\label{lem:move}
+ 设 $b\longmapsto l\otimes r$，$w=\key_\nu(r)$，$d=D_w b=D_w l$。
+ 再假设 $\varphi_i^\mu(l)>0$。则 $\eps_i(d)=\eps_i^\mu(l)$，并且对下列任一操作
+ \[
+ T=\tf_i^a\quad(0\le a\le\varphi_i^\mu(l)),\qquad\text{或}\qquad
+ T=\te_i^a\quad(0\le a\le\eps_i^\mu(l)),
+ \]
+ 张量 $Tl\otimes r$ 仍在 Cartan 分支中。设其原像为 $c$，则
+ \begin{equation}\label{eq:move}
+   \bd a_w(c)=\bd a_w(b),\qquad D_w c=Td .
+ \end{equation}
+\end{lemma}
+\begin{proof}
+由引理 \ref{lem:Q} 和 \eqref{eq:Qzero} 得 $\Psi_w(l)=d\otimes Z(\bd m)$。
+在计算 $\eps_i(Z(\bd m))$ 时，每个 $j_k=i$ 提供的数值为
+\[
+  m_k+\sum_{p>k}\hi{i}{\al_{j_p}}m_p
+    =m_k+\hi{i}{w_k'\mu-w\mu}
+    =-\hi{i}{w\mu}.
+\]
+若无这样的 $k$，则 $\eps_i(Z(\bd m))=-\infty$。所以
+\[
+ \eps_i^\mu(l)=
+ \max\{\eps_i(d),\,\eps_i(Z(\bd m))-\hi{i}{\wt_\infty d}\},
+ \qquad
+ \eps_i(Z(\bd m))-\hi{i}{\wt_\infty d}\le-\hi{i}{\wt_\mu l}.
+\]
+由 $\varphi_i^\mu(l)>0$，最大值严格由第一项达到。因此 $\eps_i^\mu(l)=\eps_i(d)$，且
+\[
+ \varphi_i^\infty(d)-\eps_i(Z(\bd m))\ \ge\ \varphi_i^\mu(l)>0 .
+\]
+每次 $\tf_i$ 作用于 $d$ 时，左边有限时仅减 $1$，而 $\te_i$ 使之增加。因此所列操作全程作用于 $d$，从而 $\Psi_w(Tl)=Td\otimes Z(\bd m)$。这里使用了 \eqref{eq:proj} 对存活箭头的相容性。特别地 $Q_w^\mu(Tl)=0$，故定理 \ref{thm:split} 对 $Tl\otimes r$ 也适用，给出 \eqref{eq:move}。
+\end{proof}
+
+\begin{lemma}\label{lem:congruence}
+ 若 $b,c\in\Bin$ 满足 $\bd a_w(b)=\bd a_w(c)$，则
+ \begin{equation}\label{eq:transfer}
+ \coef{G(c)}{f_i^{(n)}G(b)}
+    =\coef{G(D_wc)}{f_i^{(n)}G(D_w b)} .
+ \end{equation}
+\end{lemma}
+\begin{proof}
+令最右一步的公共参数为 $a=\eps_j^*(b)=\eps_j^*(c)$。由 \eqref{eq:trir}，
+\[
+ G(b)\equiv G((\te_j^*)^a b) f_j^{(a)}\pmod{U f_j^{(a+1)}}.
+\]
+该左理想在左乘 $f_i^{(n)}$ 下稳定，且不含标签 $c$。再由 \eqref{eq:trir}，右乘 $f_j^{(a)}$ 后，能贡献给 $G(c)$ 的唯一标签是 $(\te_j^*)^a c$，贡献乘数为 $1$。逐次剥去所有公共右参数就得到 \eqref{eq:transfer}。
+\end{proof}
+
+\subsection{证明猜想 3.8(iii)}
+设 $1\le n\le M$，令 $y$ 为 $t_0$ 之后 $H$ 首次达到 $-p+n$ 的时刻。LS 路径的局部极小值为整数，所以 $p\in\Z_{\ge0}$。水平段的高度也为整数。具体地说，在形状 $\gamma$ 的 LS 因子、局部参数 $s$ 和方向 $\tau$ 上，路径值与 $s\tau\gamma$ 相差一个整权，因为此前折点乘相邻方向之差属于根格。这是 LS 链的整性条件。故若 $\hi{i}{\tau\gamma}=0$，该段的 $i$-高度为整数。特别地，两个相邻整数高度之间不会遇到水平段。
+
+在有理切点 $y$ 取伸缩因子 $N$，写
+\[
+  S_Nb\longmapsto l\otimes r,\qquad
+  w=\key_\nu(r),\qquad d=D_w b .
+\]
+左段高度先不增至 $-Np$，再不减至 $-Np+Nn$，故
+\begin{equation}\label{eq:leftnumbers}
+ \eps_i^\mu(l)=Np,\qquad \varphi_i^\mu(l)=Nn,\qquad
+ D_w(S_N b)=S_Nd,\qquad \eps_i(d)=p .
+\end{equation}
+最后一式是引理 \ref{lem:move} 与相似性。现在对 $0\le k\le n$ 取 $T=\tf_i^{Nk}$，或对 $0\le k\le p$ 取 $T=\te_i^{Nk}$。由引理 \ref{lem:move}，$Tl\otimes r$ 在 Cartan 分支中。其提升 $\widetilde c_N\in\Bin$ 满足
+\[
+ \bd a_w(\widetilde c_N)=N\bd a_w(b),\qquad
+ D_w\widetilde c_N=S_N d',\quad
+ d'=\tf_i^k d\ \text{或}\ \te_i^k d .
+\]
+\textbf{去掉伸缩因子}的这一步很重要。写 $\bd a_w(b)=(a_1,\ldots,a_h)$，由 \eqref{eq:strings} 反向重建
+\[
+ c=(\tf_{j_1}^*)^{a_1}\cdots(\tf_{j_h}^*)^{a_h}d'.
+\]
+由 \eqref{eq:scale} 及其右算子相容性，$S_N c=\widetilde c_N$。所以 $c$ 在 $\la$ 中存活，并且
+\begin{equation}\label{eq:descaled}
+  \bd a_w(c)=\bd a_w(b),\qquad D_wc=d'.
+\end{equation}
+这也证明了反向重建没有附加的整除条件。
+
+在左段的单个谷底上，普通 $\tf_i^{Nk}$ 恰反射谷底后最先上升的 $Nk$ 个高度单位。而 $\te_i^{Nk}$ 恰反射谷底前最后下降的 $Nk$ 个高度单位。右段的相对路径不变。除以 $N$ 后，这些正是 $\cf_i^k\pi$ 和 $\ce_i^k\pi$，可逐个单位由定义看出。水平段只可能位于整数高度，且反射固定其方向。由此所有中间路径都在 $B(\eta)$ 内。作满 $p$ 次 $\ce_i$ 后初始下降耗尽，故 $\check\eps_i(\pi)=p$。
+
+这个等式也覆盖 $M=0$。若 $t_0=1$，初始整段不增，连续 $p$ 次普通上升算子与修正上升算子相同。否则取 $t_0$ 后第一段上升中的任意有理切点 $y$，使升幅 $u>0$。伸缩时使 $Nu$ 为正整数。上面的论证只用 $\varphi_i^\mu(l)=Nu>0$ 即可处理全部 $T=\te_i^{Nk}$，无须 $u$ 为整数。
+
+回到 $1\le n\le M$，取 $k=n$ 的下降操作，令 $c$ 对应 $\cf_i^n\pi$。用 \eqref{eq:proj}、\eqref{eq:descaled}、引理 \ref{lem:congruence} 及 \eqref{eq:tri}，
+\[
+ \begin{aligned}
+ F_{\pi,\cf_i^n\pi}^{i,n}
+ &=\coef{G(c)}{f_i^{(n)}G(b)}
+   =\coef{G(\tf_i^n d)}{f_i^{(n)}G(d)}\\
+ &=\bq{\eps_i(d)+n}{n}_i=\bq{p+n}{n}_i .
+ \end{aligned}
+\]
+整个系数计算在原来的 $U$ 中完成。没有假设相似映射保结构常数，也没有使用量子 Frobenius 与典范基的相容性。至此主定理得证。\hfill$\square$
+
+\section{切点对应非整权的算例}\label{sec:example}
+取 $A_2$ 型，$\la=9\Om_1+15\Om_2$，$\eta=\pi_\la$，$w_0=s_1s_2s_1$。考虑
+\[
+ \pi=(w_0,s_2s_1,s_1,\id\,;\,1/15,1/4,2/3,1).
+\]
+三个相邻方向分别由 $s_1,s_2,s_1$ 左乘相连，长度每步减一。LS 链的整性条件为 $15/15=1$、$24/4=6$、$9\cdot 2/3=6$。$H_1$ 在折点及端点的值依次是
+\[
+      0,\quad -1,\quad 7/4,\quad -2,\quad 1 .
+\]
+故 $\check\eps_1=1$ 而 $\eps_1=2$，最大整数升幅 $M=2$。
+取 $n=2$，所需切点为 $y=1/5$，此时 $y\la=(9/5)\Om_1+3\Om_2$ 不是整权。$\cf_1^2$ 把第一个折点从 $1/15$ 移至 $1/5$，而 $\tf_1^2$ 作用在区间 $[2/3,8/9]$。
+\IfFileExists{cut-example.pdf}{%
+\begin{center}
+\includegraphics[width=.98\linewidth]{cut-example.pdf}\\[-1pt]
+{\small\color{soft}实线表示原高度。左图标出修正算子反射的区间，右图标出普通算子反射的区间。}
+\end{center}}{}
+
+在 $y$ 紧右方取 $w=s_2s_1$。因 $\la$ 正则，切出后段的初方向就是 $w$。
+由 $\pi(y)=w(y\la)-\al_1$ 得 $R_w(b)=\al_1$，故 $D_w b=\tf_1\bt$。原标签的次数为 $7\al_1+6\al_2$，所以右串是 $(6,6)$。修正标签的右串仍是 $(6,6)$，余项是 $\tf_1^3\bt$。
+
+为直接检验系数，省略末尾的 $u_\la$，记 $r\ge s$ 时的 $A_2$ 典范基单项式为
+\[
+  M_k(r,s)=f_2^{(s-k)}f_1^{(r)}f_2^{(k)},\qquad 0\le k\le s .
+\]
+用标准的秩二直化公式 \cite[§14.5]{Lu}，下标越界的量子二项式取零，
+\begin{equation}\label{eq:A2}
+ f_1^{(a)}f_2^{(s)}f_1^{(r-a)}
+     =\sum_{k=0}^s\bq{r-s}{a-k}_1 M_k(r,s)
+ \qquad(0\le a\le r).
+\end{equation}
+这里 $M_k(r,s)$ 的右 $\eps_1^*$ 等于 $r-k$。事实上，\eqref{eq:A2} 取 $a=0,\ldots,k$，得到 $k+1$ 个三角独立的向量，张成 $M_0,\ldots,M_k$。它们都在左理想 $Uf_1^{(r-k)}$ 中。该次数上此理想的维数至多为 $k+1$，因为 $U_{-k\al_1-s\al_2}$ 的维数为 $k+1$。故这正是该次数上整个理想。用 $*$ 反转得到 $\eps_1(M_k)=r-s+k$。
+
+在 \eqref{eq:A2} 取 $s=6,\ r=6+a$，由 \eqref{eq:lex} 及上述右参数，$a=1,3$ 时指定标签分别是 $M_1(7,6)=G_\pi$ 与 $M_3(9,6)=G_{\cf_1^2\pi}$。置 $C_j=M_{1+j}(9,6)$。对 $f_1^{(2)}f_2^{(5)}f_1^{(7)}$ 用 \eqref{eq:A2} 后右乘 $f_2$，得到
+\begin{equation}\label{eq:example}
+ f_1^{(2)}G_\pi=
+ \bq{4}{2}_1 C_0+[4]_1[2]_1 C_1+[3]_1 C_2 .
+\end{equation}
+因 $\eps_1(C_0)=4$，由 \eqref{eq:tri} 知 $C_0$ 对应 $\tf_1^2\pi$。修正项 $C_2$ 的系数为 $[3]_1=q^2+1+q^{-2}$，符合 \eqref{eq:goal}。
+
+\appendix
+\section{若“占优路径”仅指路径的像在占优室内}\label{sec:broad}
+\subsection{猜想 3.8(iii) 在更宽范围内为假}
+原文 Remark 3.9 明确写出 $\eta=\pi_{\la_1}*\cdots *\pi_{\la_m}$，其中 $\la_k$ 均占优。这比只要求整个 $\eta$ 的像落在占优室内更强。若仅按后一个条件，并允许任意 LS 路径作为因子，取 $\mathfrak{sl}_2$ 的基本权 $\omega$ 和
+\[
+             \eta=\pi_\omega *\pi_{-\omega}*\pi_\omega .
+\]
+三个因子都是形状 $\omega$ 的 LS 路径。整条路径高度为 $0,1,0,1$，终权 $\omega$。以正负号简记因子，则
+\[
+  B(\eta)=\{(+,-,+),(+,-,-)\},\qquad
+  \tf_1\eta=(+,-,-),\qquad
+  \cf_1\eta=(-,-,+).
+\]
+此时 $M=1$，但 $\cf_1\eta\notin B(\eta)$，所以 \eqref{eq:goal} 指定的基向量甚至不存在。这个反例没有平台，也没有使用零最高权。
+
+\subsection{猜想 3.14 和 3.8(i),(ii) 仍然成立}
+在这一较宽的理解下，用给定的 LS 因子和共同分段来定义方向及顺序。下面证明所有支撑结论依然成立。
+
+对两个同形状序列的路径 $A,B$ 和 $\beta\in Q_+$，记 $A\leadsto_\beta B$ 表示
+\begin{enumerate}
+\item $B(t)-A(t)+\beta\rord0$ 对所有 $t$ 成立。
+\item 对每个满足 $\beta\in\R\al_j$ 的 $j$，在 $x_j(A,B)<1$ 时，紧右方向满足 $\sigma<P_j(\tau)$。若此时 $B(x_j)-A(x_j)+\beta=0$，则还有 $\sigma<\tau$。
+\end{enumerate}
+当 $\beta=0$ 时要检验每个 $j$。当 $\beta$ 有至少两个非零坐标时只需检验第一条。由这两条，$A\leadsto_0 B$ 且 $A\ne B$ 就蕴含 $B\succ_+ A$。确实，在第一次方向不同处，若两方向之差沿某个简单根，则沿该根向上反射的方向严格变小。否则直接用第二条。
+
+\step{传递性}
+有
+\[
+ A\leadsto_\beta B,\quad B\leadsto_{\beta'} C
+ \quad\Longrightarrow\quad A\leadsto_{\beta+\beta'} C .
+\]
+只需说明第二条。若 $\beta+\beta'$ 沿 $\al_j$，则 $\beta,\beta'$ 均沿 $\al_j$。对于同一因子上两个方向 $u,v\in W^\gamma$，
+\[
+  u\gamma-v\gamma\in\R\al_j\quad\Longleftrightarrow\quad
+  P_j(u)=P_j(v).
+\]
+这是因为 $u\gamma$ 与 $v\gamma$ 等长，而 $(\al_j,\al_j)>0$，所以沿 $\al_j$ 的两个候选值只能相等或互为 $s_j$ 反射。若反射改变权，则它保持最短代表，见第 2.3 节。这里无需整体双线性型正定。
+在每次首次偏离时，第二条等价于投影方向严格下降 $P_j(\sigma)<P_j(\tau)$，再附上余量为零时的加强条件。这里用了 $P_j$ 保序且幂等。因此 $A,C$ 的首次偏离时刻是两步偏离时刻的较早者，同时偏离也不可能抵消。若该点总余量为零，两步余量都为零。未偏离的一步，其方向相同或只差一次反射，由紧右非负性知方向不会变大。偏离的一步严格变小，故有加强条件。
+
+\step{整个张量积上的支撑}
+在 $T=\bigotimes_k V(\gamma_k)$ 的张量积整体基上以因子路径作标签。对任意正半部齐次元 $X$，其非零矩阵元满足 $A\leadsto_0 B$。对负半部次数为 $\beta$ 的齐次元 $Y$，其非零矩阵元满足 $A\leadsto_\beta B$。对单因子，这已由主定理的支撑部分和上述传递性证明。以下对因子数归纳。
+
+写 $T=T_L\otimes T_R$。暂用两组整体基的纯张量。对 $e_i$ 与 $f_i$，余乘法的每一项只改变一侧的路径，另一侧至多因前段终点改变而整体平移。因此上述两条规则直接由归纳假设成立。为转到张量积整体基，考虑 bar 算子中的准 $R$ 矩阵。其非常数项左边升权 $\xi\in Q_+\setminus\{0\}$，右边降权 $\xi$。若相应纯张量从 $A_L*A_R$ 变成 $B_L*B_R$，则
+\[
+  A_L\leadsto_0 B_L,\qquad A_R\leadsto_\xi B_R,\qquad
+  B_L(1)-A_L(1)=\xi .
+\]
+故拼接后的路径满足 $\leadsto_0$。在左段内偏离时直接用左侧条件。若直至右段才偏离 $\R\al_j$，则 $\xi$ 必沿 $\al_j$，右段的条件正好给出拼接所需的条件，包括余量为零的情形。
+
+由整体基的 bar 三角构造，纯张量与张量积整体基间的变换及其逆均只含 $\leadsto_0$ 所允许的项。具体地说，在固定总权的有限维空间中，bar 矩阵的非常数项严格升高第一权。逐层求 bar 不变向量时，校正只沿这些非零项的有限链发生，逆变换同理。用传递性复合两次换基即得断言。此处用到的任意可对称化型张量积整体基定理见 \cite[定理 2.9]{BW}。
+
+\step{下降到每个最高权分支}
+为完整起见，说明为何可以在任意分支读取同样的矩阵元，参见 \cite[注 2.10]{BW}、\cite[定理 3.9]{LZ}。设 $\Gamma=\sum_k\gamma_k$。把晶体分支按其最高权 $\rho$ 的高度差 $\operatorname{ht}(\Gamma-\rho)$ 从小到大分层。归纳假设高度差小于 $d$ 的分支的整体基向量张成子模，取商。在商中高度差小于 $d$ 的所有权空间都为零，故第 $d$ 层的每个最高晶体标签所对应的整体基向量都是实际的最高权向量。
+
+将 $V(\rho)$ 的最高向量送至该向量所得的模同态保持 bar 和除幂整式型。它由各单根串分解与 Kashiwara 算子交换，从而保持晶格，模 $q$ 正是该分支的晶体嵌入。由于每一步取商的子模均由一部分整体基向量张成，商中的整式型、晶格、bar 及整体基由剩余标签给出。由整体基唯一性，该同态将每个整体基向量送到对应标签的整体基向量。于是同层各分支的像为直和，归纳成立。这证明了在任一分支内的矩阵元可由 $T$ 直接读取。任意像落在占优室内的 LS 路径拼接都是所属分支的最高标签，故以上支撑结论适用于它。\hfill$\square$
+
+\begin{thebibliography}{99}
+\small
+\setlength{\itemsep}{2.8pt}
+\bibitem{R} F. Röhrich, \emph{Base change between canonical basis and path basis},
+\href{https://arxiv.org/abs/2611.05183v1}{arXiv:2611.05183v1} (2026), §§2--3.
+\bibitem{K1} M. Kashiwara, \href{https://doi.org/10.1215/S0012-7094-91-06321-0}{\emph{On crystal bases of the $Q$-analogue of universal enveloping algebras}},
+Duke Math. J. \textbf{63} (1991), 465--516.
+\bibitem{K2} M. Kashiwara, \href{https://doi.org/10.1215/S0012-7094-93-06920-7}{\emph{Global crystal bases of quantum groups}},
+Duke Math. J. \textbf{69} (1993), 455--485.
+\bibitem{K3} M. Kashiwara, \href{https://doi.org/10.1215/S0012-7094-93-07131-1}{\emph{The crystal base and Littelmann's refined Demazure character formula}},
+Duke Math. J. \textbf{71} (1993), 839--858.
+\bibitem{K4} M. Kashiwara, \href{https://doi.org/10.1090/conm/194/02393}{\emph{Similarity of crystal bases}},
+Contemp. Math. \textbf{194} (1996), 177--186.
+\bibitem{KS} M. Kashiwara and Y. Saito, \emph{Geometric construction of crystal bases},
+Duke Math. J. \textbf{89} (1997), 9--36. \href{https://arxiv.org/abs/q-alg/9606009}{arXiv:q-alg/9606009}, §§2--3.
+\bibitem{L} P. Littelmann, \href{https://doi.org/10.2307/2118553}{\emph{Paths and root operators in representation theory}},
+Ann. of Math. \textbf{142} (1995), 499--525.
+\bibitem{Lu} G. Lusztig, \href{https://doi.org/10.1007/978-0-8176-4717-9}{\emph{Introduction to Quantum Groups}}, Birkhäuser, 1993, reprint 2010.
+\bibitem{BW} H. Bao and W. Wang, \emph{Canonical bases in tensor products revisited},
+\href{https://arxiv.org/abs/1403.0039}{arXiv:1403.0039}, §2.
+\bibitem{LZ} B. Li and H. Zhang, \emph{Composition series of tensor product},
+\href{https://arxiv.org/abs/1003.5416}{arXiv:1003.5416}, §3.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,18 @@
+Completed a+b = 1
+Completed a+b = 2
+Completed a+b = 3
+Completed a+b = 4
+Completed a+b = 5
+Completed a+b = 6
+               E  130,458
+               F  331,116
+     coefficient  241,646
+      departures  220,330
+     flat_prefix  76,652
+    higher_power  138,188
+          labels  66,324
+          models  1,351
+      non_global  4,796
+   raising_steps  226,358
+     strict_zero  144,394
+PASS

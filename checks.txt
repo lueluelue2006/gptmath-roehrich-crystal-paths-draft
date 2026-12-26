@@ -1,0 +1,13 @@
+Type              Depth      Pairs     Cartan      Moves
+A2                   18        405         90         69
+A3                   24        960        300        278
+B3                   32       1008        512        575
+D4                   36       1280        840        761
+F4                   64       1352       1053       1521
+G2                   32        896        286        317
+affine A1            17       2879       1017       1105
+affine A2            12       1562        774        939
+affine A2 twisted    17       1541        634        722
+indefinite (3,3)     12       9569       2558       2625
+indefinite (1,5)     17       5173       1991       2181
+PASS {'pairs': 26625, 'Cartan': 10055, 'moves': 11093}
